@@ -194,18 +194,17 @@ class CC_Listing_Page {
 		if ( ! $terms || is_wp_error( $terms ) ) {
 			return '';
 		}
-		ob_start();
-		echo '<div class="listora-detail__tags cc-listing-tags"><h3>' . esc_html__( 'Tags', 'crucial-crucian-listing' ) . '</h3><div class="listora-detail__tags-list">';
+		$html = '<div class="listora-detail__tags cc-listing-tags"><h3>' . esc_html__( 'Tags', 'crucial-crucian-listing' ) . '</h3><div class="listora-detail__tags-list">';
 		foreach ( $terms as $term ) {
 			$url = self::term_url( $term, $kind );
 			if ( $url ) {
-				echo '<a class="listora-feature-badge listora-feature-badge--link" href="' . esc_url( $url ) . '" rel="tag">' . esc_html( $term->name ) . '</a>';
+				$html .= '<a class="listora-feature-badge listora-feature-badge--link" href="' . esc_url( $url ) . '" rel="tag">' . esc_html( $term->name ) . '</a>';
 			} else {
-				echo '<span class="listora-feature-badge">' . esc_html( $term->name ) . '</span>';
+				$html .= '<span class="listora-feature-badge">' . esc_html( $term->name ) . '</span>';
 			}
 		}
-		echo '</div></div>';
-		return ob_get_clean();
+		$html .= '</div></div>';
+		return $html;
 	}
 
 	/**
@@ -472,18 +471,16 @@ class CC_Listing_Page {
 	 * Best available URL for an activity post.
 	 *
 	 * @param int          $post_id Activity ID.
-	 * @param WP_User|false $user   Author.
+	 * @param WP_User|false $user    Author.
 	 * @return string
 	 */
 	private static function activity_url( $post_id, $user ) {
+		unset( $user );
 		$url = apply_filters( 'buddynext_post_permalink', '', $post_id );
 		if ( is_string( $url ) && '' !== $url ) {
 			return $url;
 		}
-		if ( $user && ! empty( $user->user_nicename ) ) {
-			return home_url( '/members/' . $user->user_nicename . '/' );
-		}
-		return home_url( '/activity/explore/' );
+		return home_url( '/p/' . (int) $post_id . '/' );
 	}
 
 	/**
