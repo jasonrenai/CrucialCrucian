@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer: islands, areas, and shopping centers.
+ * Site footer: areas and shopping centers.
  *
  * @package Crucial_Crucian_Directory
  */
@@ -58,7 +58,7 @@ class CC_Directory_Footer {
 	/**
 	 * Gather links from the live directory.
 	 *
-	 * Locations are split into islands, areas, and shopping centers.
+	 * Locations are split into areas and shopping centers.
 	 * A shopping center is omitted when its name repeats the area it sits in.
 	 *
 	 * @return array<string, mixed>
@@ -68,7 +68,6 @@ class CC_Directory_Footer {
 
 		return array(
 			'home'          => home_url( '/' ),
-			'search_action' => self::listings_url(),
 			'year'          => function_exists( 'current_time' ) ? current_time( 'Y' ) : gmdate( 'Y' ),
 			'legal'         => self::legal_links(),
 			'territories'   => self::territory_links( $locations ),
@@ -95,26 +94,10 @@ class CC_Directory_Footer {
 		echo '<div class="cc-foot__brand">';
 		echo '<a class="cc-foot__logo" href="' . esc_url( $home ) . '">Crucial Crucian</a>';
 		echo '<p class="cc-foot__tagline">' . esc_html__( 'The directory for St. Croix and the Virgin Islands. Dining, beaches, lodging, shopping, and the places around them.', 'crucial-crucian-directory' ) . '</p>';
-		echo '<form class="cc-foot__search" role="search" method="get" action="' . esc_url( $data['search_action'] ) . '">';
-		echo '<label class="cc-foot__sr" for="cc-foot-keyword">' . esc_html__( 'Search listings', 'crucial-crucian-directory' ) . '</label>';
-		echo '<input id="cc-foot-keyword" type="search" name="listora_keyword" placeholder="' . esc_attr__( 'Search listings', 'crucial-crucian-directory' ) . '" autocomplete="off">';
-		echo '<button type="submit">' . esc_html__( 'Search', 'crucial-crucian-directory' ) . '</button>';
-		echo '</form>';
 		echo '</div>';
 		echo '</div>';
 
 		if ( ! empty( $data['territories'] ) ) {
-			echo '<section class="cc-foot__section" aria-labelledby="cc-foot-islands">';
-			echo '<h2 id="cc-foot-islands" class="cc-foot__heading">' . esc_html__( 'Islands', 'crucial-crucian-directory' ) . '</h2>';
-			echo '<ul class="cc-foot__island-links">';
-			foreach ( $data['territories'] as $territory ) {
-				foreach ( $territory['islands'] as $island ) {
-					echo '<li><a href="' . esc_url( $island['url'] ) . '">' . esc_html( $island['name'] ) . '</a></li>';
-				}
-			}
-			echo '</ul>';
-			echo '</section>';
-
 			echo self::place_section( $data['territories'], 'areas', 'cc-foot-areas', __( 'Areas', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo self::place_section( $data['territories'], 'shops', 'cc-foot-shopping', __( 'Shopping', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
@@ -371,18 +354,5 @@ class CC_Directory_Footer {
 		}
 		$url = get_permalink( $page );
 		return is_string( $url ) ? $url : '';
-	}
-
-	/**
-	 * @return string
-	 */
-	private static function listings_url() {
-		if ( function_exists( 'get_post_type_archive_link' ) ) {
-			$url = get_post_type_archive_link( 'listora_listing' );
-			if ( is_string( $url ) && $url ) {
-				return $url;
-			}
-		}
-		return home_url( '/listings/' );
 	}
 }
