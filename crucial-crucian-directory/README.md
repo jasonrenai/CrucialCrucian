@@ -10,7 +10,7 @@ WordPress plugin for Crucial Crucian. It adds the site footer, restyles Related 
 - Assigns existing listings to the most specific matching location from the listing address.
 - Picture scrollers and directory grids show a listing only when it has a featured image WordPress can render. Homepage category rows, related listings, shopping-center business rows, featured carousels, and listing grids all use that rule. Text-only event cards and member avatars stay as they are.
 - Restores featured images whose files are still in uploads but whose attachment records were missing, so those photos show instead of a broken image.
-- Prints a site footer on every public page. It links every listing type and its icon, then the islands, areas, and shopping centers. Shopping centers are listed apart from areas, and a center is left out when its name repeats the area. It also links the directory, events, cruise schedules, weather, blog, contact, advertise, and account pages. The closing bar links to Spokencode with the black wordmark on a transparent background.
+- Prints a site footer on every public page, using the same light page colors as the rest of the site. It links the islands, then areas and shopping centers in alphabetical order. Shopping centers are listed apart from areas, and a center is left out when its name repeats the area. The closing bar links to Spokencode with the black wordmark on a transparent background.
 
 ## Install
 
