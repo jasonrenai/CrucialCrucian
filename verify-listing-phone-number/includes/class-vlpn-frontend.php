@@ -18,7 +18,7 @@ class VLPN_Frontend {
 	 * @return void
 	 */
 	public static function init() {
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 100 );
 	}
 
 	/**

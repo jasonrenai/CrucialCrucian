@@ -34,14 +34,16 @@
 	margin: 0 8px 8px 0;
 }
 
-.vlpn-send,
-.vlpn-verify {
+.vlpn-box .vlpn-send,
+.vlpn-box .vlpn-verify {
 	cursor: pointer;
 	padding: 8px 12px;
 	border: 0;
 	border-radius: 6px;
 	background: #0f3d4c;
 	color: #fff;
+	font: inherit;
+	line-height: 1.2;
 }
 
 .vlpn-status--ok {

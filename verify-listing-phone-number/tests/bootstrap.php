@@ -6,7 +6,7 @@
  */
 
 define( 'ABSPATH', sys_get_temp_dir() . '/vlpn-wp/' );
-define( 'VLPN_VERSION', '1.0.0' );
+define( 'VLPN_VERSION', '1.0.1' );
 define( 'VLPN_FILE', dirname( __DIR__ ) . '/verify-listing-phone-number.php' );
 define( 'VLPN_DIR', dirname( __DIR__ ) . '/' );
 define( 'VLPN_URL', 'https://example.test/wp-content/plugins/verify-listing-phone-number/' );

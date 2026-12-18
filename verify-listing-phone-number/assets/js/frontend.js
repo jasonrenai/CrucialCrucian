@@ -41,6 +41,24 @@
 		return root.querySelector('input[name="phone"], input[name="meta_phone"], input[name="_listora_phone"], input[type="tel"]');
 	}
 
+	function isContactForm(form) {
+		return form.classList.contains('listora-contact-form__form') || form.classList.contains('listora-lead-form__form');
+	}
+
+	function isSubmitForm(form) {
+		if (!form || isContactForm(form)) {
+			return false;
+		}
+		return form.classList.contains('listora-submission__form') || !!form.closest('.listora-submission, .wp-block-listora-listing-submission');
+	}
+
+	function isClaimForm(form) {
+		if (!form || isContactForm(form)) {
+			return false;
+		}
+		return form.classList.contains('listora-detail__claim-form') || !!form.querySelector('[name="proof_text"]');
+	}
+
 	function setStatus(box, message, kind) {
 		var status = box.querySelector('.vlpn-status');
 		if (!status) {
@@ -161,7 +179,7 @@
 	}
 
 	function attachSubmit(form) {
-		if (!form || form.dataset.vlpnBound === '1') {
+		if (!form || form.dataset.vlpnBound === '1' || !isSubmitForm(form)) {
 			return;
 		}
 		var phoneInput = findPhoneInput(form);
@@ -186,30 +204,26 @@
 	}
 
 	function attachClaim(form) {
-		if (!form || form.dataset.vlpnBound === '1') {
+		if (!form || form.dataset.vlpnBound === '1' || !isClaimForm(form)) {
 			return;
 		}
-		if (!form.querySelector('[name="proof_text"]')) {
+		var proof = form.querySelector('[name="proof_text"]');
+		if (!proof) {
 			return;
 		}
 		form.dataset.vlpnBound = '1';
 		var listingPhone = cfg.listingPhone || '';
 		var locked = digits(listingPhone).length > 0;
 		var box = buildBox('claim', cfg.listingId || 0, listingPhone, locked);
-		var proof = form.querySelector('[name="proof_text"]');
 		proof.insertAdjacentElement('afterend', box);
 	}
 
 	function scan() {
-		document.querySelectorAll('form').forEach(function (form) {
-			if (form.closest('.listora-submission, .wp-block-listora-listing-submission, .listora-detail, body')) {
-				attachSubmit(form);
+		document.querySelectorAll('form.listora-submission__form, .listora-submission form, .wp-block-listora-listing-submission form').forEach(attachSubmit);
+		document.querySelectorAll('form.listora-detail__claim-form, form').forEach(function (form) {
+			if (isClaimForm(form)) {
 				attachClaim(form);
 			}
-		});
-		document.querySelectorAll('.listora-submission, .wp-block-listora-listing-submission').forEach(function (root) {
-			var form = root.querySelector('form') || root;
-			attachSubmit(form);
 		});
 	}
 
@@ -282,8 +296,8 @@
 		if (!form || !form.querySelector) {
 			return;
 		}
-		var isClaim = !!form.querySelector('[name="proof_text"]');
-		var isSubmit = !!findPhoneInput(form) && !!form.closest('.listora-submission, .wp-block-listora-listing-submission, form');
+		var isClaim = isClaimForm(form);
+		var isSubmit = isSubmitForm(form) && !!findPhoneInput(form);
 		if (!isClaim && !isSubmit) {
 			return;
 		}
