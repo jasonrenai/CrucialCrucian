@@ -1,15 +1,16 @@
 .vlpn-box {
-	margin: 12px 0 16px;
-	padding: 12px 14px;
-	border: 1px solid #d0d7de;
-	border-radius: 8px;
-	background: #f8fafc;
+	margin: 12px 0 16px !important;
+	padding: 12px 14px !important;
+	border: 1px solid #d0d7de !important;
+	border-radius: 8px !important;
+	background: #f8fafc !important;
+	box-sizing: border-box !important;
 }
 
 .vlpn-help,
 .vlpn-status {
-	margin: 0 0 8px;
-	font-size: 14px;
+	margin: 0 0 8px !important;
+	font-size: 14px !important;
 }
 
 .vlpn-field {
@@ -36,14 +37,16 @@
 
 .vlpn-box .vlpn-send,
 .vlpn-box .vlpn-verify {
-	cursor: pointer;
-	padding: 8px 12px;
-	border: 0;
-	border-radius: 6px;
-	background: #0f3d4c;
-	color: #fff;
-	font: inherit;
-	line-height: 1.2;
+	cursor: pointer !important;
+	display: inline-block !important;
+	padding: 8px 12px !important;
+	border: 0 !important;
+	border-radius: 6px !important;
+	background: #0f3d4c !important;
+	color: #fff !important;
+	font: inherit !important;
+	line-height: 1.2 !important;
+	box-shadow: none !important;
 }
 
 .vlpn-status--ok {
