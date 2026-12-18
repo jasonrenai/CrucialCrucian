@@ -31,11 +31,11 @@ The plugin sends `POST https://api.brevo.com/v3/transactionalSMS/send` with `typ
 1. Paste the Account SID and Auth Token.
 2. Paste a From number in E.164, or a Messaging Service SID.
 3. Save settings.
-4. Enable the destination countries in Twilio geo permissions. USVI uses `+1 340`.
+4. Enable the destination countries in Twilio geo permissions. US and USVI numbers use country code `+1`.
 
 ## Test
 
-On the settings screen, enter a Caribbean mobile number and click **Send test SMS**. Landlines cannot receive these messages.
+On the settings screen, enter a mobile number and click **Send test SMS**. Landlines cannot receive these messages.
 
 ## What members see
 
@@ -54,7 +54,7 @@ Logged-in users call these routes with the WordPress REST nonce:
 
 ## Notes
 
-- Numbers are normalized to E.164. A bare `(340)` or 10-digit number is treated as `+1`.
-- Only Caribbean destinations are accepted.
+- Numbers are normalized to E.164. A bare 7-digit number is treated as USVI `340`. A bare 10-digit number is treated as `+1`. Other countries need a `+` and country code.
+- Any country can receive a verification text. The provider account still has to allow that destination.
 - Codes are 6 digits, expire in 10 minutes, and are stored hashed.
 - Uninstalling the plugin removes its settings and claim-proof table. Listora listings stay in the directory.

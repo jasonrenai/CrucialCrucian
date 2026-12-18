@@ -174,7 +174,7 @@ class VLPN_Admin {
 			<form method="post" action="">
 				<?php wp_nonce_field( 'vlpn_send_test' ); ?>
 				<p>
-					<label for="vlpn_test_phone"><?php echo esc_html__( 'Caribbean mobile number', 'verify-listing-phone-number' ); ?></label><br />
+					<label for="vlpn_test_phone"><?php echo esc_html__( 'Mobile number', 'verify-listing-phone-number' ); ?></label><br />
 					<input type="text" class="regular-text" id="vlpn_test_phone" name="vlpn_test_phone" placeholder="(340) 555-0100" />
 				</p>
 				<?php submit_button( __( 'Send test SMS', 'verify-listing-phone-number' ), 'secondary', 'vlpn_send_test' ); ?>

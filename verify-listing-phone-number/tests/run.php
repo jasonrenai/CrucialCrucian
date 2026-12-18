@@ -31,7 +31,10 @@ vlpn_test(
 		vlpn_assert( '+13402034030' === VLPN_Phone::normalize( '2034030' ), '7-digit should assume 340' );
 		vlpn_assert( VLPN_Phone::is_allowed( '(340) 203-4030' ), 'USVI should be allowed' );
 		vlpn_assert( VLPN_Phone::is_allowed( '+18765550100' ), 'Jamaica should be allowed' );
-		vlpn_assert( ! VLPN_Phone::is_allowed( '+14155550100' ), 'California should be rejected' );
+		vlpn_assert( VLPN_Phone::is_allowed( '+14155550100' ), 'US numbers should be allowed' );
+		vlpn_assert( '+447911123456' === VLPN_Phone::normalize( '+44 7911 123456' ), 'international numbers keep their country code' );
+		vlpn_assert( VLPN_Phone::is_allowed( '+447911123456' ), 'UK numbers should be allowed' );
+		vlpn_assert( ! VLPN_Phone::is_allowed( '+12345' ), 'too-short numbers should be rejected' );
 		vlpn_assert( '13402034030' === VLPN_Phone::brevo_recipient( '+13402034030' ), 'Brevo recipient drops plus' );
 	}
 );

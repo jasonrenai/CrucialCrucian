@@ -1,6 +1,6 @@
 <?php
 /**
- * Caribbean and NANP phone normalization.
+ * Phone normalization for SMS verification.
  *
  * @package Verify_Listing_Phone_Number
  */
@@ -11,49 +11,6 @@ defined( 'ABSPATH' ) || exit;
  * Phone helper.
  */
 class VLPN_Phone {
-
-	/**
-	 * Caribbean country calling codes that are not NANP +1.
-	 *
-	 * @return string[]
-	 */
-	public static function caribbean_country_codes() {
-		return array( '297', '501', '502', '503', '504', '505', '506', '507', '509', '590', '592', '594', '596', '597', '599', '53' );
-	}
-
-	/**
-	 * Caribbean NANP area codes.
-	 *
-	 * @return string[]
-	 */
-	public static function caribbean_nanp_area_codes() {
-		return array(
-			'242', // Bahamas.
-			'246', // Barbados.
-			'264', // Anguilla.
-			'268', // Antigua and Barbuda.
-			'284', // British Virgin Islands.
-			'340', // US Virgin Islands.
-			'345', // Cayman Islands.
-			'441', // Bermuda.
-			'473', // Grenada.
-			'649', // Turks and Caicos.
-			'658', // Jamaica overlay.
-			'664', // Montserrat.
-			'721', // Sint Maarten.
-			'758', // Saint Lucia.
-			'767', // Dominica.
-			'784', // Saint Vincent and the Grenadines.
-			'787', // Puerto Rico.
-			'809', // Dominican Republic.
-			'829', // Dominican Republic.
-			'849', // Dominican Republic.
-			'868', // Trinidad and Tobago.
-			'869', // Saint Kitts and Nevis.
-			'876', // Jamaica.
-			'939', // Puerto Rico overlay.
-		);
-	}
 
 	/**
 	 * Digits only.
@@ -101,17 +58,13 @@ class VLPN_Phone {
 			return '+' . $digits;
 		}
 
-		foreach ( self::caribbean_country_codes() as $code ) {
-			if ( 0 === strpos( $digits, $code ) && strlen( $digits ) >= strlen( $code ) + 7 ) {
-				return '+' . $digits;
-			}
-		}
-
 		return '+' . $digits;
 	}
 
 	/**
-	 * Whether an E.164 number is on the Caribbean allowlist.
+	 * Whether a normalized number is a usable E.164 destination.
+	 *
+	 * Any country is accepted. The number must be 8 to 15 digits after the plus sign.
 	 *
 	 * @param string $e164 Normalized phone.
 	 * @return bool
@@ -121,24 +74,12 @@ class VLPN_Phone {
 		if ( '' === $e164 || '+' !== $e164[0] ) {
 			return false;
 		}
-		$digits = substr( $e164, 1 );
-
-		if ( 0 === strpos( $digits, '1' ) && 11 === strlen( $digits ) ) {
-			$area = substr( $digits, 1, 3 );
-			return in_array( $area, self::caribbean_nanp_area_codes(), true );
-		}
-
-		foreach ( self::caribbean_country_codes() as $code ) {
-			if ( 0 === strpos( $digits, $code ) && strlen( $digits ) >= strlen( $code ) + 7 && strlen( $digits ) <= 15 ) {
-				return true;
-			}
-		}
-
-		return false;
+		$length = strlen( substr( $e164, 1 ) );
+		return $length >= 8 && $length <= 15;
 	}
 
 	/**
-	 * Normalize and reject numbers outside the Caribbean allowlist.
+	 * Normalize and reject numbers that cannot receive an SMS.
 	 *
 	 * @param string $phone Raw phone.
 	 * @return string|WP_Error E.164 or error.
@@ -149,7 +90,7 @@ class VLPN_Phone {
 			return new WP_Error( 'vlpn_phone_missing', __( 'Enter a mobile phone number that can receive SMS.', 'verify-listing-phone-number' ), array( 'status' => 400 ) );
 		}
 		if ( ! self::is_allowed( $e164 ) ) {
-			return new WP_Error( 'vlpn_phone_not_caribbean', __( 'Verification SMS is sent only to Caribbean mobile numbers.', 'verify-listing-phone-number' ), array( 'status' => 400 ) );
+			return new WP_Error( 'vlpn_phone_invalid', __( 'Enter a valid mobile number that can receive SMS.', 'verify-listing-phone-number' ), array( 'status' => 400 ) );
 		}
 		return $e164;
 	}
