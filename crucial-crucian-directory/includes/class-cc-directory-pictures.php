@@ -21,8 +21,7 @@ class CC_Directory_Pictures {
 	 */
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'maybe_repair' ), 15 );
-		add_action( 'pre_get_posts', array( __CLASS__, 'prepare_home_query' ) );
-		add_filter( 'posts_results', array( __CLASS__, 'filter_home_posts' ), 10, 2 );
+		add_filter( 'posts_where', array( __CLASS__, 'require_home_picture_sql' ), 10, 2 );
 		add_action( 'pre_get_posts', array( __CLASS__, 'require_blog_thumbnail' ) );
 		add_filter( 'wb_listora_search_where_clauses', array( __CLASS__, 'require_search_picture' ), 10, 2 );
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -81,46 +80,20 @@ class CC_Directory_Pictures {
 	}
 
 	/**
-	 * Homepage category rows ask for a short page. Pull a deeper set so
-	 * filtering out imageless listings can still fill the scroller.
+	 * Homepage rows use an ID query, which returns before posts_results.
+	 * Require a real image in SQL so the cached results stay pictured.
 	 *
+	 * @param string   $where SQL WHERE.
 	 * @param WP_Query $query Query.
-	 * @return void
+	 * @return string
 	 */
-	public static function prepare_home_query( $query ) {
+	public static function require_home_picture_sql( $where, $query ) {
 		if ( ! self::is_home_listing_query( $query ) ) {
-			return;
+			return $where;
 		}
-		$query->set( 'cc_directory_picture_cards', 1 );
-		$per_page = (int) $query->get( 'posts_per_page' );
-		if ( $per_page > 0 && $per_page < 60 ) {
-			$query->set( 'posts_per_page', 60 );
-		}
-	}
-
-	/**
-	 * Drop homepage scroller results that have no picture.
-	 *
-	 * @param array<int, mixed> $posts Query results.
-	 * @param WP_Query          $query Query.
-	 * @return array<int, mixed>
-	 */
-	public static function filter_home_posts( $posts, $query ) {
-		if ( ! $query instanceof WP_Query || ! $query->get( 'cc_directory_picture_cards' ) ) {
-			return $posts;
-		}
-		$kept = array();
-		foreach ( $posts as $post ) {
-			$id = is_object( $post ) ? (int) $post->ID : (int) $post;
-			if ( ! self::has_picture( $id ) ) {
-				continue;
-			}
-			$kept[] = $post;
-			if ( count( $kept ) >= 12 ) {
-				break;
-			}
-		}
-		return $kept;
+		global $wpdb;
+		$where .= " AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} att ON att.ID = CAST(pm.meta_value AS UNSIGNED) WHERE pm.post_id = {$wpdb->posts}.ID AND pm.meta_key = '_thumbnail_id' AND att.post_type = 'attachment' AND att.post_mime_type LIKE 'image/%' )";
+		return $where;
 	}
 
 	/**
