@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer: categories with listings, the location tree, and listing icons.
+ * Site footer: listing-type icons, islands, areas, and shopping centers.
  *
  * @package Crucial_Crucian_Directory
  */
@@ -58,8 +58,8 @@ class CC_Directory_Footer {
 	/**
 	 * Gather links from the live directory.
 	 *
-	 * Categories are limited to terms that have listings. Locations are the
-	 * directory tree: territory, island, neighborhood, and shopping center.
+	 * Locations are split into islands, areas, and shopping centers.
+	 * A shopping center is omitted when its name repeats the area it sits in.
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -71,7 +71,6 @@ class CC_Directory_Footer {
 			'search_action' => self::listings_url(),
 			'year'          => function_exists( 'current_time' ) ? current_time( 'Y' ) : gmdate( 'Y' ),
 			'types'         => self::type_links(),
-			'categories'    => self::category_links(),
 			'explore'       => self::explore_links(),
 			'account'       => self::account_links(),
 			'legal'         => self::legal_links(),
@@ -120,53 +119,20 @@ class CC_Directory_Footer {
 			echo '</section>';
 		}
 
-		if ( ! empty( $data['categories'] ) ) {
-			echo '<section class="cc-foot__section" aria-labelledby="cc-foot-categories">';
-			echo '<h2 id="cc-foot-categories" class="cc-foot__heading">' . esc_html__( 'Categories', 'crucial-crucian-directory' ) . '</h2>';
-			echo '<ul class="cc-foot__cats">';
-			foreach ( $data['categories'] as $item ) {
-				echo '<li>' . self::chip( $item, 'cc-foot__cat' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		if ( ! empty( $data['territories'] ) ) {
+			echo '<section class="cc-foot__section" aria-labelledby="cc-foot-islands">';
+			echo '<h2 id="cc-foot-islands" class="cc-foot__heading">' . esc_html__( 'Islands', 'crucial-crucian-directory' ) . '</h2>';
+			echo '<ul class="cc-foot__island-links">';
+			foreach ( $data['territories'] as $territory ) {
+				foreach ( $territory['islands'] as $island ) {
+					echo '<li><a href="' . esc_url( $island['url'] ) . '">' . esc_html( $island['name'] ) . '</a></li>';
+				}
 			}
 			echo '</ul>';
 			echo '</section>';
-		}
 
-		if ( ! empty( $data['territories'] ) ) {
-			echo '<section class="cc-foot__section" aria-labelledby="cc-foot-locations">';
-			echo '<h2 id="cc-foot-locations" class="cc-foot__heading">' . esc_html__( 'Locations', 'crucial-crucian-directory' ) . '</h2>';
-			echo '<p class="cc-foot__note">' . esc_html__( 'Every island, neighborhood, and shopping district in the directory.', 'crucial-crucian-directory' ) . '</p>';
-			foreach ( $data['territories'] as $territory ) {
-				echo '<div class="cc-foot__territory">';
-				echo '<h3 class="cc-foot__territory-name"><a href="' . esc_url( $territory['url'] ) . '">' . esc_html( $territory['name'] ) . '</a></h3>';
-				echo '<div class="cc-foot__islands">';
-				foreach ( $territory['islands'] as $island ) {
-					echo '<div class="cc-foot__island">';
-					echo '<h4 class="cc-foot__island-name"><a href="' . esc_url( $island['url'] ) . '">' . esc_html( $island['name'] ) . '</a>';
-					echo self::count_html( isset( $island['count'] ) ? $island['count'] : 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo '</h4>';
-					echo '<ul class="cc-foot__places">';
-					foreach ( $island['places'] as $place ) {
-						echo '<li>';
-						echo '<a href="' . esc_url( $place['url'] ) . '">' . esc_html( $place['name'] ) . '</a>';
-						echo self::count_html( isset( $place['count'] ) ? $place['count'] : 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-						if ( ! empty( $place['children'] ) ) {
-							echo '<ul>';
-							foreach ( $place['children'] as $child ) {
-								echo '<li><a href="' . esc_url( $child['url'] ) . '">' . esc_html( $child['name'] ) . '</a>';
-								echo self::count_html( isset( $child['count'] ) ? $child['count'] : 0 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-								echo '</li>';
-							}
-							echo '</ul>';
-						}
-						echo '</li>';
-					}
-					echo '</ul>';
-					echo '</div>';
-				}
-				echo '</div>';
-				echo '</div>';
-			}
-			echo '</section>';
+			echo self::place_section( $data['territories'], 'areas', 'cc-foot-areas', __( 'Areas', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo self::place_section( $data['territories'], 'shops', 'cc-foot-shopping', __( 'Shopping', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
 		echo '</div>';
@@ -197,7 +163,7 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Icon-and-label link used for types and categories.
+	 * Icon-and-label link used for listing types.
 	 *
 	 * @param array<string, mixed> $item  Link data.
 	 * @param string               $class CSS class.
@@ -209,7 +175,6 @@ class CC_Directory_Footer {
 		$html  = '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $item['url'] ) . '">';
 		$html .= '<span class="cc-foot__glyph" style="color:' . esc_attr( $color ) . '">' . $icon . '</span>';
 		$html .= '<span class="cc-foot__label">' . esc_html( $item['name'] ) . '</span>';
-		$html .= self::count_html( isset( $item['count'] ) ? $item['count'] : 0 );
 		$html .= '</a>';
 		return $html;
 	}
@@ -237,20 +202,6 @@ class CC_Directory_Footer {
 		}
 		$html .= '</ul></nav>';
 		return $html;
-	}
-
-	/**
-	 * Muted count, omitted when nothing is published.
-	 *
-	 * @param int $count Listing count.
-	 * @return string
-	 */
-	private static function count_html( $count ) {
-		$count = (int) $count;
-		if ( $count < 1 ) {
-			return '';
-		}
-		return '<span class="cc-foot__count">' . esc_html( (string) $count ) . '</span>';
 	}
 
 	/**
@@ -304,60 +255,46 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Categories that currently have listings.
+	 * Areas or shopping centers, grouped by territory and island.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @param array<int, array<string, mixed>> $territories Location tree.
+	 * @param string                           $key         Island key: areas or shops.
+	 * @param string                           $heading_id  Heading element id.
+	 * @param string                           $title       Section title.
+	 * @return string
 	 */
-	private static function category_links() {
-		if ( ! taxonomy_exists( 'listora_listing_cat' ) ) {
-			return array();
-		}
-		$terms = get_terms(
-			array(
-				'taxonomy'   => 'listora_listing_cat',
-				'hide_empty' => true,
-			)
-		);
-		if ( is_wp_error( $terms ) || ! $terms ) {
-			return array();
-		}
+	private static function place_section( $territories, $key, $heading_id, $title ) {
+		$html = '<section class="cc-foot__section" aria-labelledby="' . esc_attr( $heading_id ) . '">';
+		$html .= '<h2 id="' . esc_attr( $heading_id ) . '" class="cc-foot__heading">' . esc_html( $title ) . '</h2>';
 
-		$items = array();
-		foreach ( $terms as $term ) {
-			if ( (int) $term->count < 1 ) {
-				continue;
-			}
-			$url = get_term_link( $term );
-			if ( is_wp_error( $url ) ) {
-				continue;
-			}
-			$icon    = self::category_icon( $term->slug );
-			$color   = self::category_color( $term->slug );
-			$from_db = self::term_icon_color( $term, $icon, $color );
-			$items[] = array(
-				'name'  => $term->name,
-				'url'   => $url,
-				'icon'  => $from_db[0],
-				'color' => $from_db[1],
-				'count' => (int) $term->count,
-				'slug'  => $term->slug,
-			);
-		}
-
-		$rank = self::category_order();
-		usort(
-			$items,
-			static function ( $a, $b ) use ( $rank ) {
-				$ra = isset( $rank[ $a['slug'] ] ) ? $rank[ $a['slug'] ] : 100;
-				$rb = isset( $rank[ $b['slug'] ] ) ? $rank[ $b['slug'] ] : 100;
-				if ( $ra === $rb ) {
-					return strcasecmp( $a['name'], $b['name'] );
+		foreach ( $territories as $territory ) {
+			$islands = array();
+			foreach ( $territory['islands'] as $island ) {
+				if ( ! empty( $island[ $key ] ) ) {
+					$islands[] = $island;
 				}
-				return $ra < $rb ? -1 : 1;
 			}
-		);
+			if ( ! $islands ) {
+				continue;
+			}
 
-		return $items;
+			$html .= '<div class="cc-foot__territory">';
+			$html .= '<h3 class="cc-foot__territory-name"><a href="' . esc_url( $territory['url'] ) . '">' . esc_html( $territory['name'] ) . '</a></h3>';
+			$html .= '<div class="cc-foot__islands">';
+			foreach ( $islands as $island ) {
+				$html .= '<div class="cc-foot__island">';
+				$html .= '<h4 class="cc-foot__island-name"><a href="' . esc_url( $island['url'] ) . '">' . esc_html( $island['name'] ) . '</a></h4>';
+				$html .= '<ul class="cc-foot__places">';
+				foreach ( $island[ $key ] as $place ) {
+					$html .= '<li><a href="' . esc_url( $place['url'] ) . '">' . esc_html( $place['name'] ) . '</a></li>';
+				}
+				$html .= '</ul></div>';
+			}
+			$html .= '</div></div>';
+		}
+
+		$html .= '</section>';
+		return $html;
 	}
 
 	/**
@@ -465,7 +402,10 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Territory, island, neighborhood, and shopping-center links.
+	 * Territory, island, area, and shopping-center links.
+	 *
+	 * Shopping centers whose names match an area on the same island are left out,
+	 * so King's Alley is not listed twice.
 	 *
 	 * @param array<string, array<string, mixed>> $index Location terms keyed by slug.
 	 * @return array<int, array<string, mixed>>
@@ -479,43 +419,27 @@ class CC_Directory_Footer {
 		foreach ( cc_directory_location_tree() as $territory ) {
 			$islands = array();
 			foreach ( $territory['islands'] as $island ) {
-				$shopping = array();
-				foreach ( $island['shopping'] as $center ) {
-					$key = isset( $center['neighborhood'] ) ? $center['neighborhood'] : '';
-					if ( ! isset( $shopping[ $key ] ) ) {
-						$shopping[ $key ] = array();
-					}
-					$shopping[ $key ][] = $center;
-				}
-
-				$used   = array();
-				$places = array();
+				$areas      = array();
+				$area_names = array();
 				foreach ( $island['neighborhoods'] as $neighborhood ) {
-					$children = array();
-					$slug     = $neighborhood['slug'];
-					if ( isset( $shopping[ $slug ] ) ) {
-						foreach ( $shopping[ $slug ] as $center ) {
-							$children[] = self::location_item( $center, $index );
-						}
-						$used[ $slug ] = true;
-					}
-					$place             = self::location_item( $neighborhood, $index );
-					$place['children'] = $children;
-					$places[]          = $place;
+					$area                    = self::location_item( $neighborhood, $index );
+					$areas[]                 = $area;
+					$area_names[ self::place_key( $area['name'] ) ] = true;
 				}
 
-				foreach ( $shopping as $slug => $centers ) {
-					if ( isset( $used[ $slug ] ) ) {
+				$shops = array();
+				foreach ( $island['shopping'] as $center ) {
+					$shop = self::location_item( $center, $index );
+					if ( isset( $area_names[ self::place_key( $shop['name'] ) ] ) ) {
 						continue;
 					}
-					foreach ( $centers as $center ) {
-						$places[] = self::location_item( $center, $index );
-					}
+					$shops[] = $shop;
 				}
 
-				$island_item           = self::location_item( $island, $index );
-				$island_item['places'] = $places;
-				$islands[]             = $island_item;
+				$island_item          = self::location_item( $island, $index );
+				$island_item['areas'] = $areas;
+				$island_item['shops'] = $shops;
+				$islands[]            = $island_item;
 			}
 
 			$territory_item            = self::location_item( $territory, $index );
@@ -524,6 +448,19 @@ class CC_Directory_Footer {
 		}
 
 		return $territories;
+	}
+
+	/**
+	 * Compare place names without case or apostrophes.
+	 *
+	 * @param string $name Place name.
+	 * @return string
+	 */
+	private static function place_key( $name ) {
+		$name = strtolower( (string) $name );
+		$name = str_replace( array( "'", '’' ), '', $name );
+		$name = preg_replace( '/\s+/', ' ', $name );
+		return trim( (string) $name );
 	}
 
 	/**
@@ -645,83 +582,6 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * @param string $slug Category slug.
-	 * @return string
-	 */
-	private static function category_icon( $slug ) {
-		$map = array(
-			'attractions'     => 'landmark',
-			'automotive'      => 'car',
-			'beach'           => 'waves',
-			'beaches'         => 'umbrella',
-			'dining'          => 'utensils',
-			'entertainment'   => 'ticket',
-			'excursions'      => 'compass',
-			'food-drink'      => 'wine',
-			'health-wellness' => 'heart-pulse',
-			'history'         => 'scroll',
-			'lodging'         => 'bed',
-			'retail'          => 'shopping-bag',
-			'services'        => 'wrench',
-			'shopping'        => 'shopping-bag',
-		);
-		return isset( $map[ $slug ] ) ? $map[ $slug ] : 'map-pin';
-	}
-
-	/**
-	 * @param string $slug Category slug.
-	 * @return string
-	 */
-	private static function category_color( $slug ) {
-		$map = array(
-			'attractions'     => '#8eb7d8',
-			'automotive'      => '#b7c0c7',
-			'beach'           => '#5ec2b7',
-			'beaches'         => '#5ec2b7',
-			'dining'          => '#f09a7a',
-			'entertainment'   => '#e0b15a',
-			'excursions'      => '#8fce9a',
-			'food-drink'      => '#e7a07a',
-			'health-wellness' => '#f08a9a',
-			'history'         => '#d2b48c',
-			'lodging'         => '#c4a6e8',
-			'retail'          => '#e4b15a',
-			'services'        => '#8fb4c9',
-			'shopping'        => '#e4b15a',
-		);
-		return isset( $map[ $slug ] ) ? $map[ $slug ] : '#e4b15a';
-	}
-
-	/**
-	 * Editorial order for the categories already used in the main menu, then the rest.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function category_order() {
-		$slugs = array(
-			'attractions',
-			'beaches',
-			'beach',
-			'dining',
-			'entertainment',
-			'excursions',
-			'history',
-			'lodging',
-			'services',
-			'shopping',
-			'food-drink',
-			'retail',
-			'health-wellness',
-			'automotive',
-		);
-		$rank = array();
-		foreach ( $slugs as $index => $slug ) {
-			$rank[ $slug ] = $index;
-		}
-		return $rank;
-	}
-
-	/**
 	 * @param string $path Page slug.
 	 * @return string
 	 */
@@ -805,7 +665,7 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Stroke icons for listing types, categories, and footer utilities.
+	 * Stroke icons for listing types and footer utilities.
 	 *
 	 * @return array<string, string>
 	 */

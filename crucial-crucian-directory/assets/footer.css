@@ -183,45 +183,28 @@ body > footer:has(#cc-site-footer) {
 	color: var(--cc-foot-muted);
 }
 
-.cc-foot__types,
-.cc-foot__cats {
+.cc-foot__types {
 	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
 	gap: 10px;
 }
 
-.cc-foot__types {
-	grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-}
-
-.cc-foot__cats {
-	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-}
-
-.cc-foot__type,
-.cc-foot__cat {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 48px;
-	padding: 8px 10px;
-	border: 1px solid rgba(255, 255, 255, 0.08);
-	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.03);
-}
-
 .cc-foot__type {
+	display: flex;
 	flex-direction: column;
+	align-items: center;
 	justify-content: center;
 	gap: 6px;
 	min-height: 92px;
-	text-align: center;
 	padding: 12px 8px;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.03);
+	text-align: center;
 }
 
 .cc-foot__type:hover,
-.cc-foot__cat:hover,
-.cc-foot__type:focus-visible,
-.cc-foot__cat:focus-visible {
+.cc-foot__type:focus-visible {
 	border-color: var(--cc-foot-line);
 	background: rgba(228, 177, 90, 0.06);
 	color: var(--cc-foot-text);
@@ -253,24 +236,28 @@ body > footer:has(#cc-site-footer) {
 	font-weight: 650;
 }
 
-.cc-foot__count {
-	color: var(--cc-foot-faint);
-	font-size: 12px;
+.cc-foot__island-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.cc-foot__island-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 8px 14px;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.03);
 	font-weight: 600;
-	font-variant-numeric: tabular-nums;
 }
 
-.cc-foot__cat .cc-foot__count,
-.cc-foot__island-name .cc-foot__count {
-	margin-left: auto;
-}
-
-.cc-foot__places .cc-foot__count {
-	margin-left: 0.4em;
-}
-
-.cc-foot__type .cc-foot__count {
-	margin-left: 0;
+.cc-foot__island-links a:hover,
+.cc-foot__island-links a:focus-visible {
+	border-color: var(--cc-foot-line);
+	background: rgba(228, 177, 90, 0.06);
+	color: var(--cc-foot-text);
 }
 
 .cc-foot__territory + .cc-foot__territory {
@@ -291,9 +278,6 @@ body > footer:has(#cc-site-footer) {
 }
 
 .cc-foot__island-name {
-	display: flex;
-	align-items: baseline;
-	gap: 8px;
 	margin: 0 0 8px;
 	padding-bottom: 6px;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -302,26 +286,17 @@ body > footer:has(#cc-site-footer) {
 }
 
 .cc-foot__places > li {
-	margin: 0 0 7px;
+	margin: 0 0 6px;
 	line-height: 1.35;
 }
 
-.cc-foot__places > li > a {
-	font-weight: 600;
-}
-
-.cc-foot__places ul {
-	margin: 3px 0 8px 12px;
-}
-
-.cc-foot__places ul a {
+.cc-foot__places a {
 	color: var(--cc-foot-muted);
-	font-size: 13px;
 	font-weight: 500;
 }
 
-.cc-foot__places ul a:hover,
-.cc-foot__places ul a:focus-visible {
+.cc-foot__places a:hover,
+.cc-foot__places a:focus-visible {
 	color: var(--cc-foot-brass);
 }
 
