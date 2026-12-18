@@ -52,16 +52,21 @@
 	break-inside: avoid;
 }
 
+.cc-ads-feed-slot .wbam-placement,
+.cc-ads-directory-slot .wbam-placement,
+.cc-ads-sidebar-slot .wbam-placement,
+.cc-ads-rail-slot .wbam-placement,
 .cc-ads-feed-slot .wbam-ad-slot,
 .cc-ads-directory-slot .wbam-ad-slot,
 .cc-ads-sidebar-slot .wbam-ad-slot,
 .cc-ads-rail-slot .wbam-ad-slot,
-.cc-ads-feed-slot .wbam-ad,
-.cc-ads-directory-slot .wbam-ad,
-.cc-ads-sidebar-slot .wbam-ad,
-.cc-ads-rail-slot .wbam-ad {
+.cc-ads-feed-slot .wbam-ad-slot > .wbam-ad,
+.cc-ads-directory-slot .wbam-ad-slot > .wbam-ad,
+.cc-ads-sidebar-slot .wbam-ad-slot > .wbam-ad,
+.cc-ads-rail-slot .wbam-ad-slot > .wbam-ad {
 	min-height: 0;
 	height: auto;
+	display: block;
 }
 
 .cc-ads-feed-slot img,
