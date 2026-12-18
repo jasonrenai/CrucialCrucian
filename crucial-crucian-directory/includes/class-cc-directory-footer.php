@@ -76,7 +76,7 @@ class CC_Directory_Footer {
 			'account'       => self::account_links(),
 			'legal'         => self::legal_links(),
 			'territories'   => self::territory_links( $locations ),
-			'credit_url'    => 'https://spokencode.ai/',
+			'credit_url'    => 'https://spokencode.com/',
 			'credit_logo'   => CC_DIRECTORY_URL . 'assets/spokencode-logo.png',
 		);
 	}
@@ -181,11 +181,11 @@ class CC_Directory_Footer {
 			}
 			echo '</ul>';
 		}
-		$credit_url  = ! empty( $data['credit_url'] ) ? $data['credit_url'] : 'https://spokencode.ai/';
+		$credit_url  = ! empty( $data['credit_url'] ) ? $data['credit_url'] : 'https://spokencode.com/';
 		$credit_logo = isset( $data['credit_logo'] ) ? $data['credit_logo'] : '';
 		if ( $credit_logo ) {
-			echo '<a class="cc-foot__spokencode" href="' . esc_url( $credit_url ) . '">';
-			echo '<img src="' . esc_url( $credit_logo ) . '" alt="' . esc_attr__( 'Spokencode', 'crucial-crucian-directory' ) . '" width="300" height="60">';
+			echo '<a class="cc-foot__spokencode" href="' . esc_url( $credit_url ) . '" target="_blank" rel="noopener noreferrer">';
+			echo '<img src="' . esc_url( $credit_logo ) . '" alt="' . esc_attr__( 'Spokencode', 'crucial-crucian-directory' ) . '" width="150" height="24">';
 			echo '</a>';
 		}
 		echo '</div>';
