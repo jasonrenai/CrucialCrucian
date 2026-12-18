@@ -67,7 +67,6 @@ class CC_Directory_Footer {
 		$locations = self::location_index();
 
 		return array(
-			'home'          => home_url( '/' ),
 			'year'          => function_exists( 'current_time' ) ? current_time( 'Y' ) : gmdate( 'Y' ),
 			'legal'         => self::legal_links(),
 			'territories'   => self::territory_links( $locations ),
@@ -83,19 +82,11 @@ class CC_Directory_Footer {
 	 * @return string
 	 */
 	public static function markup( $data ) {
-		$home = isset( $data['home'] ) ? $data['home'] : '/';
 		$year = isset( $data['year'] ) ? $data['year'] : gmdate( 'Y' );
 
 		ob_start();
 		echo '<div id="cc-site-footer" class="cc-foot">';
 		echo '<div class="cc-foot__inner">';
-
-		echo '<div class="cc-foot__top">';
-		echo '<div class="cc-foot__brand">';
-		echo '<a class="cc-foot__logo" href="' . esc_url( $home ) . '">Crucial Crucian</a>';
-		echo '<p class="cc-foot__tagline">' . esc_html__( 'The directory for St. Croix and the Virgin Islands. Dining, beaches, lodging, shopping, and the places around them.', 'crucial-crucian-directory' ) . '</p>';
-		echo '</div>';
-		echo '</div>';
 
 		if ( ! empty( $data['territories'] ) ) {
 			echo self::place_section( $data['territories'], 'areas', 'cc-foot-areas', __( 'Areas', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

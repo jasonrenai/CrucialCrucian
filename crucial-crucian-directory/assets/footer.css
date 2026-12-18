@@ -62,23 +62,10 @@ body > footer:has(#cc-site-footer) {
 	padding: 48px 0 28px;
 }
 
-.cc-foot__top {
-	max-width: 640px;
-}
-
-.cc-foot__logo {
-	display: inline-block;
-	color: var(--cc-foot-heading);
-	font-size: 28px;
-	font-weight: 600;
-	letter-spacing: -0.02em;
-	line-height: 1.1;
-}
-
-.cc-foot__tagline {
-	max-width: 46ch;
-	margin: 12px 0 0;
-	color: var(--cc-foot-muted);
+.cc-foot__section:first-child {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
 }
 
 .cc-foot__heading {
@@ -219,10 +206,6 @@ body > footer:has(#cc-site-footer) {
 	.cc-foot__island {
 		grid-template-columns: 1fr;
 		gap: 6px;
-	}
-
-	.cc-foot__logo {
-		font-size: 24px;
 	}
 
 	.cc-foot__legal-inner {
