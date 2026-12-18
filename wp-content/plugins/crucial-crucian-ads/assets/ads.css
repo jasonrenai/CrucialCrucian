@@ -1,5 +1,6 @@
-/* Header billboard sits flush above Reign's top bar and masthead. */
-body .wbam-placement-header {
+/* Header billboard sits flush above Reign's top bar and masthead.
+   The placement rule in WB Ad Manager is more specific, so this matches it. */
+body .wbam-placement.wbam-placement-header:not(.wbam-placement-sticky) {
 	display: block;
 	width: 100%;
 	box-sizing: border-box;
