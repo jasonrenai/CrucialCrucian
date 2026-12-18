@@ -121,7 +121,7 @@ class CC_Directory_Related {
 		echo '</div></div>';
 		echo '<div class="cc-home-scroller">';
 		$has = false;
-		foreach ( $ids as $listing_id ) {
+		foreach ( CC_Directory_Pictures::filter_ids( $ids, $is_center ? 24 : 12 ) as $listing_id ) {
 			$card = self::render_card( $listing_id );
 			if ( '' === trim( $card ) ) {
 				continue;
@@ -146,7 +146,7 @@ class CC_Directory_Related {
 		$args = array(
 			'post_type'      => 'listora_listing',
 			'post_status'    => 'publish',
-			'posts_per_page' => 12,
+			'posts_per_page' => 48,
 			'post__not_in'   => array( $post_id ),
 			'fields'         => 'ids',
 			'no_found_rows'  => true,
@@ -182,7 +182,7 @@ class CC_Directory_Related {
 			array(
 				'post_type'      => 'listora_listing',
 				'post_status'    => 'publish',
-				'posts_per_page' => 24,
+				'posts_per_page' => 48,
 				'post__not_in'   => array( $post_id ),
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
