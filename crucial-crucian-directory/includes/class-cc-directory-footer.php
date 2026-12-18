@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer: areas and shopping centers.
+ * Site footer: areas.
  *
  * @package Crucial_Crucian_Directory
  */
@@ -58,7 +58,7 @@ class CC_Directory_Footer {
 	/**
 	 * Gather links from the live directory.
 	 *
-	 * Locations are split into areas and shopping centers.
+	 * Locations are the areas on each island.
 	 * A shopping center is omitted when its name repeats the area it sits in.
 	 *
 	 * @return array<string, mixed>
@@ -99,7 +99,6 @@ class CC_Directory_Footer {
 
 		if ( ! empty( $data['territories'] ) ) {
 			echo self::place_section( $data['territories'], 'areas', 'cc-foot-areas', __( 'Areas', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo self::place_section( $data['territories'], 'shops', 'cc-foot-shopping', __( 'Shopping', 'crucial-crucian-directory' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 
 		echo '</div>';
