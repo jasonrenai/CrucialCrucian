@@ -1,0 +1,63 @@
+/*
+ * Listing frames are shared site-wide: homepage rows, archives, search,
+ * related cards, the listing gallery, and quick view.
+ *
+ * Photographs keep object-fit: cover so the frame stays full.
+ * Logos are wide wordmarks and square marks. Cover crops their sides.
+ * Contain keeps the whole mark inside the same frame.
+ * The ground behind a logo is white.
+ */
+
+.listora-card__image-link:has(> img[src*="logo" i]),
+.listora-detail__gallery-main:has(> img[src*="logo" i]),
+.listora-detail__gallery-mosaic-item:has(> img[src*="logo" i]),
+.listora-detail__gallery-thumbs .listora-detail__gallery-thumb:has(> img[src*="logo" i]),
+.listora-qv-gallery:has(> img[src*="logo" i]),
+.listora-detail__service-image:has(> img[src*="logo" i]) {
+	background: #fff !important;
+}
+
+.listora-card__image[src*="logo" i],
+.listora-detail__gallery-image[src*="logo" i],
+.listora-detail__gallery-mosaic-item img[src*="logo" i],
+.listora-detail__gallery-thumbs .listora-detail__gallery-thumb img[src*="logo" i],
+.listora-qv-gallery__image[src*="logo" i],
+.listora-detail__service-image img[src*="logo" i],
+.cc-listing-card img[src*="logo" i] {
+	object-fit: contain !important;
+	object-position: center center !important;
+	background-color: #fff !important;
+}
+
+.listora-card:hover .listora-card__image[src*="logo" i],
+.listora-detail__gallery-mosaic-item:hover img[src*="logo" i] {
+	transform: none !important;
+}
+
+/*
+ * Grid and scroller cards use a square photo.
+ * List view keeps the side thumbnail.
+ */
+.listora-card--standard .listora-card__image-link,
+.listora-card--standard .listora-card__image-placeholder,
+.cc-home-card .listora-card__image-link,
+.cc-home-card .listora-card__image-placeholder {
+	aspect-ratio: 1 / 1 !important;
+}
+
+.listora-grid.listora-grid--list .listora-card__image-link,
+.listora-grid.listora-grid--list .listora-card__image-placeholder {
+	aspect-ratio: auto !important;
+}
+
+/*
+ * Map archives keep three cards across.
+ * Listora drops to two columns when the grid is narrower than 1024px,
+ * which happens beside the map. Phones stay one column.
+ */
+@media (min-width: 701px) {
+	body.cc-split-map .listora-grid:not(.listora-grid--list),
+	body.cc-directory-archive .listora-grid:not(.listora-grid--list) {
+		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	}
+}
