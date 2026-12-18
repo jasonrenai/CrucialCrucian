@@ -159,12 +159,15 @@ class VLPN_Admin {
 						<th scope="row"><?php echo esc_html__( 'Twilio From number', 'verify-listing-phone-number' ); ?></th>
 						<td>
 							<input type="text" class="regular-text" name="<?php echo esc_attr( VLPN_OPTION ); ?>[twilio_from]" value="<?php echo esc_attr( $settings['twilio_from'] ); ?>" placeholder="+1340..." />
-							<p class="description"><?php echo esc_html__( 'Use a Twilio number, or fill in the Messaging Service SID instead.', 'verify-listing-phone-number' ); ?></p>
+							<p class="description"><?php echo esc_html__( 'Paste a phone number you own in Twilio, such as +13405550100. A trial account must use this field.', 'verify-listing-phone-number' ); ?></p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row"><?php echo esc_html__( 'Twilio Messaging Service SID', 'verify-listing-phone-number' ); ?></th>
-						<td><input type="text" class="regular-text" name="<?php echo esc_attr( VLPN_OPTION ); ?>[twilio_messaging_service]" value="<?php echo esc_attr( $settings['twilio_messaging_service'] ); ?>" /></td>
+						<td>
+							<input type="text" class="regular-text" name="<?php echo esc_attr( VLPN_OPTION ); ?>[twilio_messaging_service]" value="<?php echo esc_attr( $settings['twilio_messaging_service'] ); ?>" placeholder="MG..." />
+							<p class="description"><?php echo esc_html__( 'Optional. Leave this blank unless the SID starts with MG. An SID that starts with SK is an API key and cannot send texts.', 'verify-listing-phone-number' ); ?></p>
+						</td>
 					</tr>
 				</table>
 				<?php submit_button( __( 'Save settings', 'verify-listing-phone-number' ), 'primary', 'vlpn_save_settings' ); ?>

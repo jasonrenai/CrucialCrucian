@@ -3,7 +3,7 @@
  * Plugin Name: Verify Listing Phone Number
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Verify Listora listing phone numbers by SMS during frontend listing creation and claims.
- * Version:     1.0.3
+ * Version:     1.0.4
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: verify-listing-phone-number
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VLPN_VERSION', '1.0.3' );
+define( 'VLPN_VERSION', '1.0.4' );
 define( 'VLPN_FILE', __FILE__ );
 define( 'VLPN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VLPN_URL', plugin_dir_url( __FILE__ ) );

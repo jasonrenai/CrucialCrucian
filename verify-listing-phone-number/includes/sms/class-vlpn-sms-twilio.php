@@ -65,10 +65,14 @@ class VLPN_SMS_Twilio implements VLPN_SMS_Provider {
 			'Body' => $body,
 		);
 		$service = trim( (string) $this->settings['twilio_messaging_service'] );
+		$from    = trim( (string) $this->settings['twilio_from'] );
 		if ( '' !== $service ) {
+			if ( 0 !== strpos( $service, 'MG' ) ) {
+				return new WP_Error( 'vlpn_twilio_sender', __( 'The Messaging Service box has an API key or another Twilio SID. Clear it, then paste a Twilio phone number in From. A Messaging Service SID starts with MG, and trial accounts cannot use one.', 'verify-listing-phone-number' ) );
+			}
 			$payload['MessagingServiceSid'] = $service;
 		} else {
-			$payload['From'] = trim( (string) $this->settings['twilio_from'] );
+			$payload['From'] = $from;
 		}
 
 		return array(
@@ -98,9 +102,32 @@ class VLPN_SMS_Twilio implements VLPN_SMS_Provider {
 
 		$code = VLPN_HTTP::response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
-			return new WP_Error( 'vlpn_twilio_rejected', __( 'Twilio did not accept the verification SMS. Check the destination number and Twilio sender.', 'verify-listing-phone-number' ) );
+			$detail = self::twilio_error_detail( VLPN_HTTP::response_body( $response ) );
+			$message = __( 'Twilio did not accept the verification SMS.', 'verify-listing-phone-number' );
+			if ( '' !== $detail ) {
+				$message .= ' ' . $detail;
+			}
+			return new WP_Error( 'vlpn_twilio_rejected', $message );
 		}
 
 		return true;
+	}
+
+	/**
+	 * Twilio's own error text, with no credentials.
+	 *
+	 * @param string $body Response body.
+	 * @return string
+	 */
+	private static function twilio_error_detail( $body ) {
+		$data = json_decode( (string) $body, true );
+		if ( ! is_array( $data ) || empty( $data['message'] ) ) {
+			return '';
+		}
+		$detail = sanitize_text_field( (string) $data['message'] );
+		if ( ! empty( $data['code'] ) ) {
+			$detail .= ' (' . sanitize_text_field( (string) $data['code'] ) . ')';
+		}
+		return $detail;
 	}
 }

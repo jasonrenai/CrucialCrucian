@@ -56,6 +56,17 @@ vlpn_test(
 		vlpn_assert( '+13402034030' === $request['args']['body']['To'], 'Twilio To' );
 		vlpn_assert( '+13405550100' === $request['args']['body']['From'], 'Twilio From' );
 		vlpn_assert( false !== strpos( $request['args']['body']['Body'], '123456' ), 'Twilio body contains code' );
+
+		$bad_sender = new VLPN_SMS_Twilio(
+			array(
+				'twilio_account_sid'       => 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+				'twilio_auth_token'        => 'token',
+				'twilio_from'              => '',
+				'twilio_messaging_service' => 'SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+			)
+		);
+		$rejected = $bad_sender->build_request( '+14155550100', 'code' );
+		vlpn_assert( is_wp_error( $rejected ), 'an API key SID should not be used as the sender' );
 	}
 );
 

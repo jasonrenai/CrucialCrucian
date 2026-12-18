@@ -32,6 +32,7 @@ The plugin sends `POST https://api.brevo.com/v3/transactionalSMS/send` with `typ
 2. Paste a From number in E.164, or a Messaging Service SID.
 3. Save settings.
 4. Enable the destination countries in Twilio geo permissions. US and USVI numbers use country code `+1`.
+5. On a trial account, put a Twilio phone number in **From** and leave Messaging Service blank. Trial accounts have no Messaging Service, and they can text only numbers verified in the Twilio console.
 
 ## Test
 
