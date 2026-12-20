@@ -48,7 +48,7 @@ class CC_Home {
 		}
 		wp_enqueue_style(
 			'cc-home',
-			plugins_url( 'assets/home.css', CC_HOME_FILE ),
+			plugins_url( 'assets/home-gutters.css', CC_HOME_FILE ),
 			$deps,
 			CC_HOME_VERSION
 		);

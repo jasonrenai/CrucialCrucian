@@ -33,7 +33,7 @@ class CC_Directory_Footer {
 		}
 		wp_enqueue_style(
 			'cc-directory-footer',
-			CC_DIRECTORY_URL . 'assets/footer.css',
+			CC_DIRECTORY_URL . 'assets/footer-gutters.css',
 			array(),
 			CC_DIRECTORY_VERSION
 		);
