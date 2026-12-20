@@ -192,7 +192,7 @@ class CC_Directory_Footer {
 			array( 'name' => __( 'Lodging', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/lodging/' ) ),
 			array( 'name' => __( 'Shopping', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/shopping/' ) ),
 			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
-			array( 'name' => __( 'Blog', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+			array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
 			array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
 		);
 	}
@@ -219,7 +219,7 @@ class CC_Directory_Footer {
 				'links' => array(
 					array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
 					array( 'name' => __( 'Events', 'crucial-crucian-directory' ), 'url' => home_url( '/events/' ) ),
-					array( 'name' => __( 'Blog', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+					array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
 					array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
 					array( 'name' => __( 'Members', 'crucial-crucian-directory' ), 'url' => home_url( '/members/' ) ),
 				),
@@ -255,7 +255,7 @@ class CC_Directory_Footer {
 
 		$about = array(
 			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
-			array( 'name' => __( 'Blog', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+			array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
 		);
 		$columns[4]['links'] = array_merge( $columns[4]['links'], $about );
 

@@ -557,11 +557,50 @@ body.archive.post-type-archive-post #content > .container {
 
 body.single-post .content-wrapper,
 body.blog .content-wrapper,
-body.archive .content-wrapper,
-body.single-post article.wb-grid-view,
-body.single-post .entry-content {
+body.archive .content-wrapper {
 	max-width: none !important;
 	width: 100% !important;
+}
+
+body.single-post article.wb-grid-view {
+	max-width: 760px !important;
+	width: 100% !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+}
+
+body.single-post .entry-content,
+body.single-post .entry-header,
+body.single-post .rg-post-content {
+	max-width: 100% !important;
+	width: 100% !important;
+}
+
+body.single-post .entry-content {
+	font-size: 18px !important;
+	line-height: 1.65 !important;
+}
+
+body.single-post .entry-content h2,
+body.single-post .entry-content h3 {
+	margin: 1.5em 0 0.45em !important;
+	line-height: 1.25 !important;
+}
+
+body.single-post .rg-post-thumbnail,
+body.single-post .wp-post-image,
+body.single-post .entry-content img,
+body.single-post .entry-content .wbam-placement,
+body.single-post .entry-content .wbam-placement img {
+	display: block !important;
+	width: 100% !important;
+	max-width: 100% !important;
+	height: auto !important;
+}
+
+body.single-post .reign-related-posts,
+body.single-post .reign-posts-nav {
+	display: none !important;
 }
 
 body.single-post .content-wrapper,
@@ -609,8 +648,21 @@ body.single-post .reign-related-post a.tag {
 .single-listora_listing .listora-detail__hours-card,
 .single-listora_listing .listora-detail__contact-card {
 	background: transparent !important;
+	border: 0 !important;
 	border-radius: 0 !important;
 	padding: 0 !important;
+	box-shadow: none !important;
+}
+
+.single-listora_listing .listora-hours-table,
+.single-listora_listing .listora-hours-table tr,
+.single-listora_listing .listora-hours-table td,
+.single-listora_listing .listora-detail__contact-item {
+	border: 0 !important;
+	border-top: 0 !important;
+	border-bottom: 0 !important;
+	box-shadow: none !important;
+	background-image: none !important;
 }
 
 .bn-app {
