@@ -1,6 +1,6 @@
 <?php
 /**
- * Crucial Crucian Ads.
+ * Native Flow.
  *
  * @package Crucial_Crucian_Ads
  */
@@ -20,6 +20,7 @@ class CC_Ads {
 	const SLOT_MEMBERS = 'slot_buddynext_members';
 	const SLOT_SPACES  = 'slot_buddynext_spaces';
 	const SLOT_ARCHIVE = 'slot_archive';
+	const SLOT_FOOTER  = 'slot_footer';
 
 	/**
 	 * @var CC_Ads|null
@@ -89,6 +90,10 @@ class CC_Ads {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 
 		add_filter( 'wbam_ads_for_placement', array( $this, 'limit_content_to_posts' ), 20, 2 );
+		add_filter( 'wbam_show_ad_label', '__return_false' );
+		add_filter( 'the_content', array( $this, 'frame_article_ad' ), 35 );
+		add_filter( 'the_content', array( $this, 'article_end_ad' ), 40 );
+		add_action( 'template_redirect', array( $this, 'page_buffer' ), 99 );
 
 		add_action( 'dynamic_sidebar_before', array( $this, 'single_post_sidebar' ), 5 );
 
@@ -208,7 +213,11 @@ class CC_Ads {
 				'shape' => 'banner',
 			),
 			'archive'           => array(
-				'name'  => 'Archive banner',
+				'name'  => 'Archive card',
+				'shape' => 'native',
+			),
+			'footer'            => array(
+				'name'  => 'Footer leaderboard',
 				'shape' => 'banner',
 			),
 		);
@@ -239,6 +248,13 @@ class CC_Ads {
 			array(),
 			CC_ADS_VERSION
 		);
+		wp_enqueue_script(
+			'crucial-crucian-ads',
+			plugins_url( 'assets/ads.js', CC_ADS_FILE ),
+			array(),
+			CC_ADS_VERSION,
+			true
+		);
 
 		if ( is_page( 'advertiser-dashboard' ) && ! is_user_logged_in() ) {
 			wp_enqueue_script(
@@ -252,12 +268,12 @@ class CC_Ads {
 	}
 
 	/**
-	 * Settings → Crucial Crucian Ads.
+	 * Settings → Native Flow.
 	 */
 	public function admin_menu() {
 		add_options_page(
-			__( 'Crucial Crucian Ads', 'crucial-crucian-ads' ),
-			__( 'Crucial Crucian Ads', 'crucial-crucian-ads' ),
+			__( 'Native Flow', 'crucial-crucian-ads' ),
+			__( 'Native Flow', 'crucial-crucian-ads' ),
 			'manage_options',
 			'crucial-crucian-ads',
 			array( $this, 'render_settings' )
@@ -335,7 +351,7 @@ class CC_Ads {
 		$settings = $this->settings();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Crucial Crucian Ads', 'crucial-crucian-ads' ); ?></h1>
+			<h1><?php esc_html_e( 'Native Flow', 'crucial-crucian-ads' ); ?></h1>
 			<p><?php esc_html_e( 'Feed settings control the BuddyNext activity feed. Archive settings control listings, events, articles, and status updates. A category that is unchecked shows no archive ads.', 'crucial-crucian-ads' ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'cc_ads_settings_group' ); ?>
@@ -465,7 +481,7 @@ class CC_Ads {
 		if ( 'sidebar-right' !== $index || ! is_singular( 'post' ) ) {
 			return;
 		}
-		$this->echo_slot( 'widget', 'cc-ads-sidebar-slot' );
+		$this->echo_framed( 'widget', 'cc-ads-sidebar-slot cc-ads-rect' );
 	}
 
 	public function feed_home_before() {
@@ -584,7 +600,7 @@ class CC_Ads {
 		}
 
 		++$this->shown;
-		return $html . '<div class="cc-ads-feed-slot">' . $ad . '</div>';
+		return $html . $this->native_card( $ad, 'feed' );
 	}
 
 	/**
@@ -596,21 +612,21 @@ class CC_Ads {
 			return;
 		}
 		$done = true;
-		$this->echo_slot( self::SLOT_MEMBERS, 'cc-ads-directory-slot' );
+		$this->echo_native( self::SLOT_MEMBERS, 'member' );
 	}
 
 	/**
 	 * One banner above the spaces directory.
 	 */
 	public function spaces_banner() {
-		$this->echo_slot( self::SLOT_SPACES, 'cc-ads-directory-slot' );
+		$this->echo_native( self::SLOT_SPACES, 'space' );
 	}
 
 	/**
 	 * Sidebar slot in the BuddyNext right rail.
 	 */
 	public function right_rail() {
-		$this->echo_slot( 'widget', 'cc-ads-rail-slot' );
+		$this->echo_framed( 'widget', 'cc-ads-rail-slot cc-ads-rect' );
 	}
 
 	/**
@@ -846,7 +862,8 @@ class CC_Ads {
 			return '';
 		}
 		$this->archive_shown[ $surface ] = 1;
-		return '<div class="cc-ads-archive-slot">' . $ad . '</div>';
+		$kind = 'articles' === $surface ? 'article' : ( 'events' === $surface ? 'event' : 'listing' );
+		return $this->native_card( $ad, $kind );
 	}
 
 	/**
@@ -915,8 +932,8 @@ class CC_Ads {
 		}
 
 		++$this->archive_shown[ $surface ];
-		$tag = 'li' === $tag ? 'li' : 'div';
-		return '<' . $tag . ' class="cc-ads-archive-slot">' . $ad . '</' . $tag . '>';
+		$kind = 'articles' === $surface ? 'article' : ( 'events' === $surface ? 'event' : 'listing' );
+		return $this->native_card( $ad, $kind );
 	}
 
 	/**
@@ -1083,5 +1100,158 @@ class CC_Ads {
 		}
 		$html = \WBAM\Modules\Placements\Placement_Engine::get_instance()->render_placement( $placement );
 		return is_string( $html ) ? $html : '';
+	}
+
+	/**
+	 * Print a display unit with an Ad tag.
+	 *
+	 * @param string $placement Placement ID.
+	 * @param string $class     Wrapper class.
+	 */
+	private function echo_framed( $placement, $class ) {
+		$html = $this->placement_html( $placement );
+		if ( '' === $html ) {
+			return;
+		}
+		echo '<div class="' . esc_attr( $class ) . '"><span class="cc-ad-tag">Ad</span>' . $html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WB Ad Manager returns placement HTML.
+	}
+
+	/**
+	 * Print a native card for a directory slot.
+	 *
+	 * @param string $placement Placement ID.
+	 * @param string $kind      Card kind.
+	 */
+	private function echo_native( $placement, $kind ) {
+		$html = $this->placement_html( $placement );
+		if ( '' === $html ) {
+			return;
+		}
+		echo $this->native_card( $html, $kind ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WB Ad Manager returns placement HTML.
+	}
+
+	/**
+	 * Sponsored card that follows the surrounding card layout.
+	 *
+	 * @param string $ad   Placement HTML.
+	 * @param string $kind listing, event, article, feed, member, or space.
+	 * @return string
+	 */
+	private function native_card( $ad, $kind ) {
+		$bits  = $this->creative_bits( $ad );
+		$title = $bits['alt'] ? $bits['alt'] : 'Sponsored';
+		$href  = $bits['href'] ? $bits['href'] : '#';
+		$img   = $bits['src'];
+
+		if ( 'article' === $kind ) {
+			$media = $img ? '<a class="entry-media rg-post-thumbnail" href="' . esc_url( $href ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a>' : '';
+			return '<article class="wb-grid-view cc-ads-archive-slot cc-native-card cc-native-card--article"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="rg-post-content"><header class="entry-header"><h2 class="entry-title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h2></header></div><div class="cc-native-card__track">' . $ad . '</div></article>';
+		}
+
+		if ( 'feed' === $kind ) {
+			$media = $img ? '<a href="' . esc_url( $href ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a>' : '';
+			return '<article class="bn-post-card cc-ads-feed-slot cc-native-card cc-native-card--feed"><span class="cc-ad-tag">Ad</span>' . $media . '<h3 class="cc-native-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3><div class="cc-native-card__track">' . $ad . '</div></article>';
+		}
+
+		$media = $img ? '<div class="listora-card__media"><a class="listora-card__image-link" href="' . esc_url( $href ) . '"><img class="listora-card__image" src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a></div>' : '';
+		return '<article class="listora-card listora-card--standard listora-block cc-ads-archive-slot cc-ads-directory-slot cc-native-card cc-native-card--' . esc_attr( $kind ) . '"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="listora-card__body"><h3 class="listora-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3></div><div class="cc-native-card__track">' . $ad . '</div></article>';
+	}
+
+	/**
+	 * @param string $html Placement HTML.
+	 * @return array{href:string,src:string,alt:string}
+	 */
+	private function creative_bits( $html ) {
+		$bits = array(
+			'href' => '',
+			'src'  => '',
+			'alt'  => '',
+		);
+		if ( preg_match( '/href=["\']([^"\']+)["\']/', $html, $match ) ) {
+			$bits['href'] = html_entity_decode( $match[1], ENT_QUOTES );
+		}
+		if ( preg_match( '/<img\b[^>]*\bsrc=["\']([^"\']+)["\']/', $html, $match ) ) {
+			$bits['src'] = html_entity_decode( $match[1], ENT_QUOTES );
+		}
+		if ( preg_match( '/<img\b[^>]*\balt=["\']([^"\']*)["\']/', $html, $match ) ) {
+			$bits['alt'] = html_entity_decode( $match[1], ENT_QUOTES );
+		}
+		return $bits;
+	}
+
+	/**
+	 * Frame the in-article rectangle.
+	 *
+	 * @param string $content Post content.
+	 * @return string
+	 */
+	public function frame_article_ad( $content ) {
+		if ( ! is_singular( 'post' ) || ! is_string( $content ) || false === strpos( $content, 'wbam-placement-before-content' ) ) {
+			return $content;
+		}
+		if ( false !== strpos( $content, 'cc-ads-content-slot' ) ) {
+			return $content;
+		}
+		return (string) preg_replace(
+			'/<div class="wbam-placement wbam-placement-before-content">.*?<\/div><\/div><\/div>/s',
+			'<div class="cc-ads-content-slot cc-ads-rect"><span class="cc-ad-tag">Ad</span>$0</div>',
+			$content,
+			1
+		);
+	}
+
+	/**
+	 * Recommendation card after a single article.
+	 *
+	 * @param string $content Post content.
+	 * @return string
+	 */
+	public function article_end_ad( $content ) {
+		if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+			return $content;
+		}
+		$ad = $this->placement_html( self::SLOT_ARCHIVE );
+		if ( '' === $ad ) {
+			return $content;
+		}
+		return $content . $this->native_card( $ad, 'article' );
+	}
+
+	/**
+	 * Buffer the page so the footer leaderboard can sit above the Booking footer.
+	 */
+	public function page_buffer() {
+		if ( is_admin() ) {
+			return;
+		}
+		ob_start( array( $this, 'page_buffer_html' ) );
+	}
+
+	/**
+	 * @param string $html Page HTML.
+	 * @return string
+	 */
+	public function page_buffer_html( $html ) {
+		if ( ! is_string( $html ) ) {
+			return $html;
+		}
+		$html = str_replace( '>Advertisement<', '>Ad<', $html );
+		if ( false === strpos( $html, 'cc-ads-header-slot' ) && false !== strpos( $html, 'wbam-placement-header' ) ) {
+			$html = (string) preg_replace(
+				'/<div class="wbam-placement wbam-placement-header">.*?<\/div><\/div><\/div>/s',
+				'<div class="cc-ads-header-slot"><span class="cc-ad-tag">Ad</span>$0</div>',
+				$html,
+				1
+			);
+		}
+		if ( false !== strpos( $html, 'cc-ads-footer-slot' ) || false === strpos( $html, 'id="cc-site-footer"' ) ) {
+			return $html;
+		}
+		$ad = $this->placement_html( self::SLOT_FOOTER );
+		if ( '' === $ad ) {
+			return $html;
+		}
+		$unit = '<div class="cc-ads-footer-slot"><span class="cc-ad-tag">Ad</span>' . $ad . '</div>';
+		return str_replace( '<div id="cc-site-footer"', $unit . '<div id="cc-site-footer"', $html );
 	}
 }

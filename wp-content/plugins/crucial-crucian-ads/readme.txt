@@ -1,8 +1,7 @@
-=== Crucial Crucian Ads ===
+=== Native Flow ===
 
-Places the header billboard, single-post sidebar ads, and BuddyNext slots.
+Places native cards and standard display units through WB Ad Manager.
 
-Settings → Crucial Crucian Ads controls activity-feed frequency:
-first ad after N posts (default 4), repeat every N (on), and most ads in one load (default 3).
+Settings → Native Flow controls activity-feed and archive frequency, plus category switches.
 
 House ads and paid placements are managed in WB Ad Manager.
