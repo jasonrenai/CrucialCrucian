@@ -1,0 +1,80 @@
+/* Header billboard sits above Reign's top bar and masthead. */
+.wbam-placement-header {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 12px 16px 8px;
+	background: #f4f1ea;
+	text-align: center;
+}
+
+.wbam-placement-header .wbam-ad-label,
+.cc-ads-feed-slot .wbam-ad-label,
+.cc-ads-directory-slot .wbam-ad-label,
+.cc-ads-sidebar-slot .wbam-ad-label,
+.cc-ads-rail-slot .wbam-ad-label {
+	display: block;
+	margin: 0 0 6px;
+	font-size: 11px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #5c564c;
+}
+
+.wbam-placement-header .wbam-ad,
+.wbam-placement-header .wbam-ad-slot,
+.wbam-placement-header img {
+	display: block;
+	width: auto;
+	max-width: min(1200px, 100%);
+	height: auto;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.cc-ads-feed-slot,
+.cc-ads-directory-slot,
+.cc-ads-sidebar-slot,
+.cc-ads-rail-slot {
+	width: 100%;
+	box-sizing: border-box;
+	margin: 16px 0;
+	text-align: center;
+}
+
+/* Explore is CSS columns. column-span pulls the ad across the row. */
+.bn-explore-grid > .cc-ads-feed-slot {
+	column-span: all;
+	-webkit-column-span: all;
+	display: block;
+	width: 100%;
+	break-inside: avoid;
+}
+
+.cc-ads-feed-slot .wbam-ad-slot,
+.cc-ads-directory-slot .wbam-ad-slot,
+.cc-ads-sidebar-slot .wbam-ad-slot,
+.cc-ads-rail-slot .wbam-ad-slot,
+.cc-ads-feed-slot .wbam-ad,
+.cc-ads-directory-slot .wbam-ad,
+.cc-ads-sidebar-slot .wbam-ad,
+.cc-ads-rail-slot .wbam-ad {
+	min-height: 0;
+	height: auto;
+}
+
+.cc-ads-feed-slot img,
+.cc-ads-directory-slot img,
+.cc-ads-sidebar-slot img,
+.cc-ads-rail-slot img,
+.wbam-placement-content img {
+	max-width: 100%;
+	height: auto;
+}
+
+@media (max-width: 782px) {
+	.wbam-placement-header {
+		padding: 8px 10px 6px;
+	}
+}
