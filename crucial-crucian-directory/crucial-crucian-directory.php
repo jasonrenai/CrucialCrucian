@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Crucial Crucian Directory
  * Plugin URI:  https://crucialcrucian.com/
- * Description: Simplified site footer, homepage-style related listing scrollers, Virgin Islands locations, and shopping-center listings.
- * Version:     1.1.7
+ * Description: Compact site footer, homepage-style related listing scrollers, Virgin Islands locations, and shopping-center listings.
+ * Version:     1.1.10
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-directory
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_DIRECTORY_VERSION', '1.1.7' );
+define( 'CC_DIRECTORY_VERSION', '1.1.10' );
 define( 'CC_DIRECTORY_FILE', __FILE__ );
 define( 'CC_DIRECTORY_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CC_DIRECTORY_URL', plugin_dir_url( __FILE__ ) );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer: areas.
+ * Site footer: compact island directory, category row, and grouped links.
  *
  * @package Crucial_Crucian_Directory
  */
@@ -56,16 +56,18 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Gather the copyright year and legal links.
+	 * Gather the compact footer groups.
 	 *
-	 * Area browsing lives in search and the map.
+	 * Islands stay at island level. Neighborhoods stay in search and the map.
 	 *
 	 * @return array<string, mixed>
 	 */
 	public static function collect() {
 		return array(
 			'year'        => function_exists( 'current_time' ) ? current_time( 'Y' ) : gmdate( 'Y' ),
-			'legal'       => self::legal_links(),
+			'islands'     => self::island_links(),
+			'categories'  => self::category_links(),
+			'columns'     => self::link_columns(),
 			'credit_url'  => 'https://spokencode.com/',
 			'credit_logo' => CC_DIRECTORY_URL . 'assets/spokencode-logo.png',
 		);
@@ -82,16 +84,60 @@ class CC_Directory_Footer {
 
 		ob_start();
 		echo '<div id="cc-site-footer" class="cc-foot">';
-		echo '<div class="cc-foot__legal">';
-		echo '<div class="cc-foot__legal-inner">';
-		echo '<p>' . esc_html( sprintf( '© %s Crucial Crucian', $year ) ) . '</p>';
-		if ( ! empty( $data['legal'] ) ) {
-			echo '<ul class="cc-foot__legal-links">';
-			foreach ( $data['legal'] as $item ) {
-				echo '<li><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['name'] ) . '</a></li>';
+
+		echo '<div class="cc-foot__panel">';
+		echo '<div class="cc-foot__inner">';
+		echo '<h2 class="cc-foot__heading">' . esc_html__( 'Explore the Virgin Islands', 'crucial-crucian-directory' ) . '</h2>';
+		if ( ! empty( $data['islands'] ) ) {
+			echo '<ul class="cc-foot__islands-grid">';
+			foreach ( $data['islands'] as $island ) {
+				echo '<li>';
+				echo '<a class="cc-foot__island-link" href="' . esc_url( $island['url'] ) . '">' . esc_html( $island['name'] ) . '</a>';
+				if ( ! empty( $island['region'] ) ) {
+					echo '<span class="cc-foot__island-region">' . esc_html( $island['region'] ) . '</span>';
+				}
+				echo '</li>';
 			}
 			echo '</ul>';
 		}
+		echo '</div>';
+		echo '</div>';
+
+		if ( ! empty( $data['categories'] ) ) {
+			echo '<nav class="cc-foot__cats" aria-label="' . esc_attr__( 'Site categories', 'crucial-crucian-directory' ) . '">';
+			echo '<div class="cc-foot__inner">';
+			$parts = array();
+			foreach ( $data['categories'] as $item ) {
+				$parts[] = '<a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['name'] ) . '</a>';
+			}
+			echo implode( '<span class="cc-foot__dot" aria-hidden="true"> · </span>', $parts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '</div>';
+			echo '</nav>';
+		}
+
+		if ( ! empty( $data['columns'] ) ) {
+			echo '<div class="cc-foot__columns">';
+			echo '<div class="cc-foot__inner cc-foot__columns-inner">';
+			foreach ( $data['columns'] as $column ) {
+				if ( empty( $column['links'] ) ) {
+					continue;
+				}
+				echo '<section class="cc-foot__column">';
+				echo '<h3 class="cc-foot__column-title">' . esc_html( $column['title'] ) . '</h3>';
+				echo '<ul>';
+				foreach ( $column['links'] as $item ) {
+					echo '<li><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['name'] ) . '</a></li>';
+				}
+				echo '</ul>';
+				echo '</section>';
+			}
+			echo '</div>';
+			echo '</div>';
+		}
+
+		echo '<div class="cc-foot__legal">';
+		echo '<div class="cc-foot__legal-inner">';
+		echo '<p>' . esc_html( sprintf( '© %s Crucial Crucian', $year ) ) . '</p>';
 		$credit_url  = ! empty( $data['credit_url'] ) ? $data['credit_url'] : 'https://spokencode.com/';
 		$credit_logo = isset( $data['credit_logo'] ) ? $data['credit_logo'] : '';
 		if ( $credit_logo ) {
@@ -108,76 +154,122 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Areas or shopping centers, grouped by territory and island.
+	 * Island links for the light directory.
 	 *
-	 * @param array<int, array<string, mixed>> $territories Location tree.
-	 * @param string                           $key         Island key: areas or shops.
-	 * @param string                           $heading_id  Heading element id.
-	 * @param string                           $title       Section title.
-	 * @return string
+	 * @return array<int, array<string, string>>
 	 */
-	private static function place_section( $territories, $key, $heading_id, $title ) {
-		$html = '<section class="cc-foot__section" aria-labelledby="' . esc_attr( $heading_id ) . '">';
-		$html .= '<h2 id="' . esc_attr( $heading_id ) . '" class="cc-foot__heading">' . esc_html( $title ) . '</h2>';
-
-		foreach ( $territories as $territory ) {
-			$islands = array();
-			foreach ( $territory['islands'] as $island ) {
-				if ( ! empty( $island[ $key ] ) ) {
-					$islands[] = $island;
-				}
-			}
-			if ( ! $islands ) {
-				continue;
-			}
-
-			$html .= '<div class="cc-foot__territory">';
-			$html .= '<h3 class="cc-foot__territory-name"><a href="' . esc_url( $territory['url'] ) . '">' . esc_html( $territory['name'] ) . '</a></h3>';
-			$html .= '<div class="cc-foot__islands">';
-			foreach ( $islands as $island ) {
-				$html .= '<div class="cc-foot__island">';
-				$html .= '<h4 class="cc-foot__island-name"><a href="' . esc_url( $island['url'] ) . '">' . esc_html( $island['name'] ) . '</a></h4>';
-				$html .= '<ul class="cc-foot__places">';
-				foreach ( $island[ $key ] as $place ) {
-					$html .= '<li><a href="' . esc_url( $place['url'] ) . '">' . esc_html( $place['name'] ) . '</a></li>';
-				}
-				$html .= '</ul></div>';
-			}
-			$html .= '</div></div>';
+	private static function island_links() {
+		if ( ! function_exists( 'cc_directory_location_tree' ) ) {
+			return array();
 		}
-
-		$html .= '</section>';
-		return $html;
+		$index  = self::location_index();
+		$islands = array();
+		foreach ( cc_directory_location_tree() as $territory ) {
+			foreach ( $territory['islands'] as $island ) {
+				$item      = self::location_item( $island, $index );
+				$islands[] = array(
+					'name'   => $item['name'],
+					'url'    => $item['url'],
+					'region' => $territory['name'],
+				);
+			}
+		}
+		return $islands;
 	}
 
 	/**
-	 * Directory, events, cruise schedules, and contact pages that exist on this site.
+	 * Category row under the island directory.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return array<int, array<string, string>>
 	 */
-	
-
-	/**
-	 * Sign-in links.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	
-
-	/**
-	 * Policy pages.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function legal_links() {
-		$items = array();
-		$pages = array(
-			'privacy-policy'   => __( 'Privacy policy', 'crucial-crucian-directory' ),
-			'terms-of-service' => __( 'Terms of service', 'crucial-crucian-directory' ),
-			'refund_returns'   => __( 'Refunds and returns', 'crucial-crucian-directory' ),
-			'login'            => __( 'Login', 'crucial-crucian-directory' ),
-			'register-2'       => __( 'Register', 'crucial-crucian-directory' ),
+	private static function category_links() {
+		return array(
+			array( 'name' => __( 'Attractions', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/attractions/' ) ),
+			array( 'name' => __( 'Beaches', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/beaches/' ) ),
+			array( 'name' => __( 'Dining', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/dining/' ) ),
+			array( 'name' => __( 'Events', 'crucial-crucian-directory' ), 'url' => home_url( '/events/' ) ),
+			array( 'name' => __( 'Excursions', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/excursions/' ) ),
+			array( 'name' => __( 'Lodging', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/lodging/' ) ),
+			array( 'name' => __( 'Shopping', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/shopping/' ) ),
+			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
+			array( 'name' => __( 'Blog', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+			array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
 		);
+	}
+
+	/**
+	 * Grouped footer columns.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function link_columns() {
+		$columns = array(
+			array(
+				'title' => __( 'Support', 'crucial-crucian-directory' ),
+				'links' => self::existing_links(
+					array(
+						'contact'    => __( 'Contact', 'crucial-crucian-directory' ),
+						'login'      => __( 'Login', 'crucial-crucian-directory' ),
+						'register-2' => __( 'Register', 'crucial-crucian-directory' ),
+					)
+				),
+			),
+			array(
+				'title' => __( 'Discover', 'crucial-crucian-directory' ),
+				'links' => array(
+					array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
+					array( 'name' => __( 'Events', 'crucial-crucian-directory' ), 'url' => home_url( '/events/' ) ),
+					array( 'name' => __( 'Blog', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+					array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
+					array( 'name' => __( 'Members', 'crucial-crucian-directory' ), 'url' => home_url( '/members/' ) ),
+				),
+			),
+			array(
+				'title' => __( 'Terms', 'crucial-crucian-directory' ),
+				'links' => self::legal_links(),
+			),
+			array(
+				'title' => __( 'Partners', 'crucial-crucian-directory' ),
+				'links' => array_merge(
+					self::first_existing_link(
+						array( 'add-listing', 'add-listing-2' ),
+						__( 'Add a listing', 'crucial-crucian-directory' )
+					),
+					self::existing_links(
+						array(
+							'add-event' => __( 'Add an event', 'crucial-crucian-directory' ),
+							'advertise' => __( 'Advertise', 'crucial-crucian-directory' ),
+						)
+					)
+				),
+			),
+			array(
+				'title' => __( 'About', 'crucial-crucian-directory' ),
+				'links' => self::existing_links(
+					array(
+						'contact' => __( 'Contact Crucial Crucian', 'crucial-crucian-directory' ),
+					)
+				),
+			),
+		);
+
+		$about = array(
+			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
+			array( 'name' => __( 'Blog', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+		);
+		$columns[4]['links'] = array_merge( $columns[4]['links'], $about );
+
+		return $columns;
+	}
+
+	/**
+	 * Page links that exist on this site.
+	 *
+	 * @param array<string, string> $pages Slug to label.
+	 * @return array<int, array<string, string>>
+	 */
+	private static function existing_links( $pages ) {
+		$items = array();
 		foreach ( $pages as $path => $label ) {
 			$url = self::page_url( $path );
 			if ( ! $url ) {
@@ -192,81 +284,50 @@ class CC_Directory_Footer {
 	}
 
 	/**
-	 * Territory, island, area, and shopping-center links.
+	 * First published page among candidate slugs.
 	 *
-	 * Shopping centers whose names match an area on the same island are left out,
-	 * so King's Alley is not listed twice.
+	 * @param array<int, string> $paths Page slugs.
+	 * @param string             $label Link label.
+	 * @return array<int, array<string, string>>
+	 */
+	private static function first_existing_link( $paths, $label ) {
+		foreach ( $paths as $path ) {
+			$url = self::page_url( $path );
+			if ( $url ) {
+				return array(
+					array(
+						'name' => $label,
+						'url'  => $url,
+					),
+				);
+			}
+		}
+		return array();
+	}
+
+	/**
+	 * Policy pages.
 	 *
-	 * @param array<string, array<string, mixed>> $index Location terms keyed by slug.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function territory_links( $index ) {
-		if ( ! function_exists( 'cc_directory_location_tree' ) ) {
-			return array();
-		}
-
-		$territories = array();
-		foreach ( cc_directory_location_tree() as $territory ) {
-			$islands = array();
-			foreach ( $territory['islands'] as $island ) {
-				$areas      = array();
-				$area_names = array();
-				foreach ( $island['neighborhoods'] as $neighborhood ) {
-					$area                    = self::location_item( $neighborhood, $index );
-					$areas[]                 = $area;
-					$area_names[ self::place_key( $area['name'] ) ] = true;
-				}
-
-				$shops = array();
-				foreach ( $island['shopping'] as $center ) {
-					$shop = self::location_item( $center, $index );
-					if ( isset( $area_names[ self::place_key( $shop['name'] ) ] ) ) {
-						continue;
-					}
-					$shops[] = $shop;
-				}
-
-				usort( $areas, array( __CLASS__, 'sort_by_name' ) );
-				usort( $shops, array( __CLASS__, 'sort_by_name' ) );
-
-				$island_item          = self::location_item( $island, $index );
-				$island_item['areas'] = $areas;
-				$island_item['shops'] = $shops;
-				$islands[]            = $island_item;
+	private static function legal_links() {
+		$items = array();
+		$pages = array(
+			'privacy-policy'   => __( 'Privacy policy', 'crucial-crucian-directory' ),
+			'terms-of-service' => __( 'Terms of service', 'crucial-crucian-directory' ),
+			'refund_returns'   => __( 'Refunds and returns', 'crucial-crucian-directory' ),
+		);
+		foreach ( $pages as $path => $label ) {
+			$url = self::page_url( $path );
+			if ( ! $url ) {
+				continue;
 			}
-
-			usort( $islands, array( __CLASS__, 'sort_by_name' ) );
-
-			$territory_item            = self::location_item( $territory, $index );
-			$territory_item['islands'] = $islands;
-			$territories[]             = $territory_item;
+			$items[] = array(
+				'name' => $label,
+				'url'  => $url,
+			);
 		}
-
-		return $territories;
-	}
-
-	/**
-	 * Alphabetical order for footer lists.
-	 *
-	 * @param array<string, mixed> $a First item.
-	 * @param array<string, mixed> $b Second item.
-	 * @return int
-	 */
-	private static function sort_by_name( $a, $b ) {
-		return strcasecmp( (string) $a['name'], (string) $b['name'] );
-	}
-
-	/**
-	 * Compare place names without case or apostrophes.
-	 *
-	 * @param string $name Place name.
-	 * @return string
-	 */
-	private static function place_key( $name ) {
-		$name = strtolower( (string) $name );
-		$name = str_replace( array( "'", '’' ), '', $name );
-		$name = preg_replace( '/\s+/', ' ', $name );
-		return trim( (string) $name );
+		return $items;
 	}
 
 	/**

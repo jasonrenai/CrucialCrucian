@@ -1,7 +1,7 @@
 /* Annual-event banner sits in from the page edges, with rounded corners. */
 body.home .cc-annual-banner {
 	width: auto;
-	margin: 20px 40px 28px;
+	margin: 8px 12px 16px;
 	box-sizing: border-box;
 }
 
@@ -77,7 +77,7 @@ body.home .cc-annual-banner__slide a {
 
 @media (max-width: 700px) {
 	body.home .cc-annual-banner {
-		margin: 12px 16px 20px;
+		margin: 8px 12px 16px;
 	}
 
 	body.home .cc-annual-banner__slide,

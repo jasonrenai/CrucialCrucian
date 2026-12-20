@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Home
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Homepage banner inset, directory rows, and BuddyPress activity status updates.
- * Version:     1.0.1
+ * Version:     1.0.2
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-home
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_HOME_VERSION', '1.0.1' );
+define( 'CC_HOME_VERSION', '1.0.2' );
 define( 'CC_HOME_FILE', __FILE__ );
 define( 'CC_HOME_DIR', plugin_dir_path( __FILE__ ) );
 

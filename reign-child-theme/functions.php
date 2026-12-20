@@ -2074,14 +2074,6 @@ function cc_event_card_when( $event ) {
     return wp_date( 'M j, Y', $start ) . ' – ' . wp_date( 'M j, Y', $end );
 }
 
-function cc_event_card_place( $event ) {
-    $venue = json_decode( (string) ( $event->venue ?? '' ), true );
-    if ( is_array( $venue ) && ! empty( $venue['name'] ) ) {
-        return $venue['name'];
-    }
-    return ! empty( $event->city ) ? $event->city : '';
-}
-
 function cc_event_card_image( $event ) {
     $settings = json_decode( (string) ( $event->settings ?? '' ), true );
     if ( is_array( $settings ) && ! empty( $settings['image'] ) ) {
@@ -2103,10 +2095,8 @@ function cc_event_card_badge( $event ) {
 }
 
 function cc_event_card_html( $event ) {
-    $url   = home_url( '/event/' . $event->slug . '/' );
-    $when  = cc_event_card_when( $event );
-    $place = cc_event_card_place( $event );
-    $meta  = trim( $when . ( $when && $place ? ' · ' : '' ) . $place );
+    $url  = home_url( '/event/' . $event->slug . '/' );
+    $when = cc_event_card_when( $event );
     ob_start();
     ?>
     <article class="listora-card listora-card--standard listora-block cc-event-card" role="listitem">
@@ -2122,8 +2112,8 @@ function cc_event_card_html( $event ) {
             <h3 class="listora-card__title">
                 <a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $event->title ); ?></a>
             </h3>
-            <?php if ( $meta ) : ?>
-                <address class="listora-card__location"><?php echo esc_html( $meta ); ?></address>
+            <?php if ( $when ) : ?>
+                <p class="listora-card__location"><?php echo esc_html( $when ); ?></p>
             <?php endif; ?>
         </div>
     </article>
