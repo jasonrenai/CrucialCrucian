@@ -1154,7 +1154,15 @@ class CC_Ads {
 		}
 
 		$media = $img ? '<div class="listora-card__media"><a class="listora-card__image-link" href="' . esc_url( $href ) . '"><img class="listora-card__image" src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a></div>' : '';
-		return '<article class="listora-card listora-card--standard listora-block cc-ads-archive-slot cc-ads-directory-slot cc-native-card cc-native-card--' . esc_attr( $kind ) . '"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="listora-card__body"><h3 class="listora-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3></div><div class="cc-native-card__track">' . $ad . '</div></article>';
+		$extra = ( 'member' === $kind || 'space' === $kind ) ? ' cc-ads-directory-slot' : '';
+		if ( 'event' === $kind ) {
+			$extra .= ' cc-event-card';
+		}
+		$meta = '';
+		if ( 'listing' === $kind || 'event' === $kind ) {
+			$meta = '<p class="listora-card__location">Sponsored</p>';
+		}
+		return '<article class="listora-card listora-card--standard listora-block cc-ads-archive-slot' . $extra . ' cc-native-card cc-native-card--' . esc_attr( $kind ) . '"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="listora-card__body"><h3 class="listora-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3>' . $meta . '</div><div class="cc-native-card__track">' . $ad . '</div></article>';
 	}
 
 	/**
