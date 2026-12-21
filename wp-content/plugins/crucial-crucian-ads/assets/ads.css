@@ -148,13 +148,31 @@ body .wbam-placement.wbam-placement-header:not(.wbam-placement-sticky) {
 	break-inside: avoid;
 }
 
-/* Listora isolation reverts descendant styles, so card images keep their own box. */
+/* Match the archive card photo: square frame, image fills it. */
+.listora-block.cc-native-card--listing,
+.listora-block.cc-native-card--event,
+.cc-events-browse__grid > .cc-native-card--event {
+	width: 100% !important;
+	max-width: none !important;
+}
+
+.listora-block.cc-native-card .listora-card__image-link,
+.listora-grid .cc-native-card .listora-card__image-link,
+.cc-events-browse__grid .cc-native-card .listora-card__image-link {
+	display: block !important;
+	aspect-ratio: 1 / 1 !important;
+	overflow: hidden !important;
+	border-radius: 12px !important;
+}
+
 .listora-block.cc-native-card .listora-card__image,
-.listora-grid .cc-native-card .listora-card__image {
+.listora-grid .cc-native-card .listora-card__image,
+.cc-events-browse__grid .cc-native-card .listora-card__image {
 	display: block !important;
 	width: 100% !important;
-	height: auto !important;
+	height: 100% !important;
 	object-fit: cover !important;
+	object-position: center !important;
 }
 
 .listora-block.cc-native-card .cc-ad-tag,
