@@ -1,0 +1,35 @@
+/*
+ * Listing frames are shared site-wide: homepage rows, archives, search,
+ * related cards, the listing gallery, and quick view.
+ *
+ * Photographs keep object-fit: cover so the frame stays full.
+ * Logos are wide wordmarks and square marks. Cover crops their sides.
+ * Contain keeps the whole mark inside the same frame.
+ * The ground behind a logo is white.
+ */
+
+.listora-card__image-link:has(> img[src*="logo" i]),
+.listora-detail__gallery-main:has(> img[src*="logo" i]),
+.listora-detail__gallery-mosaic-item:has(> img[src*="logo" i]),
+.listora-detail__gallery-thumbs .listora-detail__gallery-thumb:has(> img[src*="logo" i]),
+.listora-qv-gallery:has(> img[src*="logo" i]),
+.listora-detail__service-image:has(> img[src*="logo" i]) {
+	background: #fff !important;
+}
+
+.listora-card__image[src*="logo" i],
+.listora-detail__gallery-image[src*="logo" i],
+.listora-detail__gallery-mosaic-item img[src*="logo" i],
+.listora-detail__gallery-thumbs .listora-detail__gallery-thumb img[src*="logo" i],
+.listora-qv-gallery__image[src*="logo" i],
+.listora-detail__service-image img[src*="logo" i],
+.cc-listing-card img[src*="logo" i] {
+	object-fit: contain !important;
+	object-position: center center !important;
+	background-color: #fff !important;
+}
+
+.listora-card:hover .listora-card__image[src*="logo" i],
+.listora-detail__gallery-mosaic-item:hover img[src*="logo" i] {
+	transform: none !important;
+}
