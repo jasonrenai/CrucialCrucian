@@ -29,9 +29,125 @@ class CC_Directory_Locations {
 	public static function init() {
 		add_action( 'save_post_listora_listing', array( __CLASS__, 'maybe_assign_listing' ), 30, 2 );
 		add_action( 'init', array( __CLASS__, 'maybe_seed' ), 20 );
+		add_filter( 'body_class', array( __CLASS__, 'archive_body_class' ) );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'archive_layout' ), 140 );
+		add_filter( 'wb_listora_map_config', array( __CLASS__, 'archive_map_config' ) );
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'cc-directory seed', array( __CLASS__, 'cli_seed' ) );
 		}
+	}
+
+	/**
+	 * Location archives use the same side-by-side map as category archives.
+	 *
+	 * @param array<int, string> $classes Body classes.
+	 * @return array<int, string>
+	 */
+	public static function archive_body_class( $classes ) {
+		if ( self::is_location_archive() ) {
+			$classes[] = 'cc-split-map';
+		}
+		return $classes;
+	}
+
+	/**
+	 * Hide the in-page search on location archives, matching category archives.
+	 *
+	 * @return void
+	 */
+	public static function archive_layout() {
+		if ( ! self::is_location_archive() ) {
+			return;
+		}
+		$css = 'body.listora-term-archive--listora_listing_location .listora-search__type-tabs-wrap,'
+			. 'body.listora-term-archive--listora_listing_location .listora-search__actions-row,'
+			. 'body.listora-term-archive--listora_listing_location .listora-search__filters-toggle,'
+			. 'body.listora-term-archive--listora_listing_location .listora-search__filters-panel,'
+			. 'body.listora-term-archive--listora_listing_location .listora-search{display:none !important}';
+		wp_register_style( 'cc-directory-location-archive', false );
+		wp_enqueue_style( 'cc-directory-location-archive' );
+		wp_add_inline_style( 'cc-directory-location-archive', $css );
+	}
+
+	/**
+	 * Keep a location archive map on that island instead of the New York default.
+	 *
+	 * @param array<string, mixed> $config Map configuration.
+	 * @return array<string, mixed>
+	 */
+	public static function archive_map_config( $config ) {
+		if ( ! self::is_location_archive() || ! is_array( $config ) ) {
+			return $config;
+		}
+
+		$markers = isset( $config['markers'] ) && is_array( $config['markers'] ) ? $config['markers'] : array();
+		$lats    = array();
+		$lngs    = array();
+		foreach ( $markers as $marker ) {
+			if ( ! isset( $marker['lat'], $marker['lng'] ) ) {
+				continue;
+			}
+			$lats[] = (float) $marker['lat'];
+			$lngs[] = (float) $marker['lng'];
+		}
+
+		if ( $lats && $lngs ) {
+			sort( $lats );
+			sort( $lngs );
+			$mid                 = (int) floor( ( count( $lats ) - 1 ) / 2 );
+			$config['centerLat'] = $lats[ $mid ];
+			$config['centerLng'] = $lngs[ $mid ];
+			$config['zoom']      = 13;
+			return $config;
+		}
+
+		$center = self::archive_island_center();
+		if ( $center ) {
+			$config['centerLat'] = $center[0];
+			$config['centerLng'] = $center[1];
+			$config['zoom']      = 12;
+		}
+		return $config;
+	}
+
+	/**
+	 * Whether the current request is a listing location archive.
+	 *
+	 * @return bool
+	 */
+	private static function is_location_archive() {
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+		$path = trim( $path, '/' );
+		return 'listing-location' === $path || 0 === strpos( $path, 'listing-location/' );
+	}
+
+	/**
+	 * Map center for the island named in the location archive URL.
+	 *
+	 * @return array{0:float,1:float}|null
+	 */
+	private static function archive_island_center() {
+		$path     = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+		$segments = array_values( array_filter( explode( '/', trim( $path, '/' ) ) ) );
+		$centers  = array(
+			'st-croix'                 => array( 17.7275, -64.7470 ),
+			'st-thomas'                => array( 18.3381, -64.8941 ),
+			'st-john'                  => array( 18.3315, -64.7430 ),
+			'water-island'             => array( 18.3180, -64.9530 ),
+			'tortola'                  => array( 18.4333, -64.6167 ),
+			'virgin-gorda'             => array( 18.4814, -64.3960 ),
+			'anegada'                  => array( 18.7290, -64.3330 ),
+			'jost-van-dyke'            => array( 18.4500, -64.7500 ),
+			'u-s-virgin-islands'       => array( 18.0500, -64.8000 ),
+			'british-virgin-islands'   => array( 18.4200, -64.6200 ),
+		);
+		for ( $i = count( $segments ) - 1; $i >= 0; $i-- ) {
+			$slug = $segments[ $i ];
+			if ( isset( $centers[ $slug ] ) ) {
+				return $centers[ $slug ];
+			}
+		}
+		return array( 18.0500, -64.8000 );
 	}
 
 	/**
