@@ -1,0 +1,100 @@
+(function () {
+	function isPhoneArchive() {
+		return window.matchMedia('(max-width: 900px)').matches;
+	}
+
+	function listingArchiveMap() {
+		if (document.body.classList.contains('cc-post-archive')) {
+			return null;
+		}
+		return document.querySelector(
+			'body.listora-term-archive .listora-map-wrapper, body.cc-split-map .listora-map-wrapper, body.cc-directory-archive .listora-map-wrapper, body.post-type-archive-listora_listing .listora-map-wrapper'
+		);
+	}
+
+	function reorderArchiveMap() {
+		var map = listingArchiveMap();
+		var grid = document.querySelector('.listora-grid-wrapper');
+		if (!map || !grid || !grid.parentNode) {
+			return;
+		}
+		if (!isPhoneArchive()) {
+			return;
+		}
+		if (grid.nextElementSibling !== map) {
+			grid.parentNode.insertBefore(map, grid.nextSibling);
+		}
+	}
+
+	function fillListingMain() {
+		var main = document.querySelector('.listora-detail__main');
+		if (!main) {
+			return;
+		}
+		var panel = main.querySelector('[data-listora-panel="overview"]') || main;
+		var hours = document.querySelector('.listora-detail__hours-card');
+		var contact = document.querySelector('.listora-detail__contact-card');
+		if (hours && hours.parentNode !== panel) {
+			panel.appendChild(hours);
+		}
+		if (contact && contact.parentNode !== panel) {
+			panel.appendChild(contact);
+		}
+	}
+
+	function movePostAd() {
+		var content = document.querySelector('body.single-post .entry-content');
+		if (!content) {
+			return;
+		}
+		var ad = content.querySelector('.wbam-placement-before-content, .wbam-placement');
+		if (!ad) {
+			return;
+		}
+		var paragraphs = [];
+		Array.prototype.forEach.call(content.children, function (node) {
+			if (node.tagName === 'P' && node.textContent.trim()) {
+				paragraphs.push(node);
+			}
+		});
+		var anchor = paragraphs[1] || paragraphs[0];
+		if (anchor && ad.previousElementSibling !== anchor) {
+			anchor.after(ad);
+		}
+	}
+
+	function hideEmptyAuthor() {
+		var box = document.querySelector('body.single-post .reign-author-info, body.single-post .entry-author');
+		if (!box) {
+			return;
+		}
+		var desc = box.querySelector('.author-description, .author-bio');
+		var text = desc ? desc.textContent.replace(/\s+/g, ' ').trim() : '';
+		if (!text) {
+			box.classList.add('is-empty');
+		}
+	}
+
+	function eventsTitle() {
+		var browse = document.querySelector('.cc-events-browse');
+		if (!browse || browse.querySelector('.cc-events-browse__title')) {
+			return;
+		}
+		var heading = document.createElement('h1');
+		heading.className = 'cc-events-browse__title';
+		heading.textContent = 'Events';
+		browse.insertBefore(heading, browse.firstChild);
+	}
+
+	function run() {
+		reorderArchiveMap();
+		fillListingMain();
+		movePostAd();
+		hideEmptyAuthor();
+		eventsTitle();
+	}
+
+	document.addEventListener('DOMContentLoaded', run);
+	window.addEventListener('load', run);
+	window.addEventListener('resize', reorderArchiveMap);
+})();
