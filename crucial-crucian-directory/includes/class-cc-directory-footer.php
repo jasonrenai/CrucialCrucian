@@ -33,7 +33,7 @@ class CC_Directory_Footer {
 		}
 		wp_enqueue_style(
 			'cc-directory-footer',
-			CC_DIRECTORY_URL . 'assets/footer-gutters.css',
+			CC_DIRECTORY_URL . 'assets/footer-links.css',
 			array(),
 			CC_DIRECTORY_VERSION
 		);
@@ -192,7 +192,7 @@ class CC_Directory_Footer {
 			array( 'name' => __( 'Lodging', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/lodging/' ) ),
 			array( 'name' => __( 'Shopping', 'crucial-crucian-directory' ), 'url' => home_url( '/listing-category/shopping/' ) ),
 			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
-			array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+			array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => self::articles_url() ),
 			array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
 		);
 	}
@@ -219,7 +219,7 @@ class CC_Directory_Footer {
 				'links' => array(
 					array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
 					array( 'name' => __( 'Events', 'crucial-crucian-directory' ), 'url' => home_url( '/events/' ) ),
-					array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
+					array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => self::articles_url() ),
 					array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
 					array( 'name' => __( 'Members', 'crucial-crucian-directory' ), 'url' => home_url( '/members/' ) ),
 				),
@@ -243,23 +243,25 @@ class CC_Directory_Footer {
 					)
 				),
 			),
-			array(
-				'title' => __( 'About', 'crucial-crucian-directory' ),
-				'links' => self::existing_links(
-					array(
-						'contact' => __( 'Contact Crucial Crucian', 'crucial-crucian-directory' ),
-					)
-				),
-			),
 		);
-
-		$about = array(
-			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
-			array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => home_url( '/blog/' ) ),
-		);
-		$columns[4]['links'] = array_merge( $columns[4]['links'], $about );
 
 		return $columns;
+	}
+
+	/**
+	 * Articles archive URL. The posts page slug is articles, not blog.
+	 *
+	 * @return string
+	 */
+	private static function articles_url() {
+		$page_id = (int) get_option( 'page_for_posts' );
+		if ( $page_id ) {
+			$url = get_permalink( $page_id );
+			if ( is_string( $url ) && $url ) {
+				return $url;
+			}
+		}
+		return home_url( '/articles/' );
 	}
 
 	/**

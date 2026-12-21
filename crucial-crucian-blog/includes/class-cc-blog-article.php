@@ -23,6 +23,7 @@ class CC_Blog_Article {
 		add_filter( 'nav_menu_item_title', array( __CLASS__, 'rename_nav_title' ), 10, 1 );
 		add_filter( 'single_post_title', array( __CLASS__, 'rename_archive_title' ), 10, 1 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 170 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_write_assets' ), 180 );
 		add_action( 'wp_footer', array( __CLASS__, 'render' ), 6 );
 	}
 
@@ -132,6 +133,75 @@ class CC_Blog_Article {
 			. 'function ccPlaceArticleBits(){var terms=document.querySelector(".cc-article-terms");var meta=document.querySelector("body.single-post .entry-meta")||document.querySelector("body.single-post .entry-header");if(terms&&meta){if(terms.previousElementSibling!==meta){meta.after(terms);}terms.classList.add("is-placed");}var row=document.querySelector(".cc-article-row");var comments=document.querySelector("body.single-post .comments-area");var article=document.querySelector("body.single-post article.wb-grid-view");if(row){if(comments&&comments.parentNode){if(row.nextElementSibling!==comments){comments.parentNode.insertBefore(row,comments);}}else if(article&&row.parentNode!==article){article.appendChild(row);}row.classList.add("is-placed");}}'
 			. 'document.addEventListener("DOMContentLoaded",ccPlaceArticleBits);window.addEventListener("load",ccPlaceArticleBits);'
 		);
+	}
+
+	/**
+	 * Load the member-blog editor on the write page when BuddyNext skips it.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_write_assets() {
+		if ( is_admin() || ! self::is_write_request() || ! is_user_logged_in() ) {
+			return;
+		}
+		if ( ! class_exists( 'Buddypress_Member_Blog_Public' ) || ! defined( 'BUDDYPRESS_MEMBER_BLOG_PLUGIN_URL' ) ) {
+			return;
+		}
+		if ( wp_script_is( 'buddypress-member-blog-editor', 'enqueued' ) ) {
+			return;
+		}
+
+		$version = '3.4.1';
+		$base    = BUDDYPRESS_MEMBER_BLOG_PLUGIN_URL;
+
+		wp_enqueue_media();
+		wp_enqueue_style( 'dashicons' );
+		wp_enqueue_style( 'select2', $base . 'assets/css/select2.min.css', array(), $version );
+		wp_enqueue_style( 'buddypress-member-blog-editor', $base . 'public/css/bp-member-blog-editor.css', array(), $version );
+
+		wp_enqueue_script( 'select2', $base . 'assets/js/select2.min.js', array( 'jquery' ), $version, false );
+
+		$deps = array( 'jquery', 'select2', 'bpmb-ui-helpers' );
+		$type = Buddypress_Member_Blog_Public::get_editor_type();
+		if ( 'editorjs' === $type ) {
+			$editorjs = $base . 'assets/js/editorjs/';
+			wp_enqueue_script( 'editorjs-core', $editorjs . 'editor.min.js', array(), '2.28.2', true );
+			wp_enqueue_script( 'editorjs-paragraph', $editorjs . 'paragraph.min.js', array( 'editorjs-core' ), '2.11.3', true );
+			wp_enqueue_script( 'editorjs-header', $editorjs . 'header.min.js', array( 'editorjs-core' ), '2.8.1', true );
+			wp_enqueue_script( 'editorjs-list', $editorjs . 'list.min.js', array( 'editorjs-core' ), '1.9.0', true );
+			wp_enqueue_script( 'editorjs-quote', $editorjs . 'quote.min.js', array( 'editorjs-core' ), '2.6.0', true );
+			wp_enqueue_script( 'editorjs-code', $editorjs . 'code.min.js', array( 'editorjs-core' ), '2.9.0', true );
+			wp_enqueue_script( 'editorjs-delimiter', $editorjs . 'delimiter.min.js', array( 'editorjs-core' ), '1.4.0', true );
+			wp_enqueue_script( 'editorjs-embed', $editorjs . 'embed.min.js', array( 'editorjs-core' ), '2.7.0', true );
+			wp_enqueue_script( 'editorjs-inline-code', $editorjs . 'inline-code.min.js', array( 'editorjs-core' ), '1.5.0', true );
+			wp_enqueue_script( 'editorjs-marker', $editorjs . 'marker.min.js', array( 'editorjs-core' ), '1.4.0', true );
+			wp_enqueue_script( 'editorjs-image', $editorjs . 'image.min.js', array( 'editorjs-core' ), '2.9.0', true );
+			$deps[] = 'editorjs-core';
+		}
+		if ( 'medium' === $type ) {
+			wp_enqueue_script( 'medium-editor', $base . 'assets/js/medium-editor.min.js', array(), '5.23.3', true );
+			$deps[] = 'medium-editor';
+		}
+
+		wp_enqueue_script( 'buddypress-member-blog-editor', $base . 'public/js/bp-member-blog-editor.js', $deps, $version, true );
+
+		$public = new Buddypress_Member_Blog_Public( 'buddypress-member-blog', $version );
+		$method = new ReflectionMethod( $public, 'localize_editor_script' );
+		$method->setAccessible( true );
+		$method->invoke( $public );
+	}
+
+	/**
+	 * Whether this request is the public write-an-article page.
+	 *
+	 * @return bool
+	 */
+	private static function is_write_request() {
+		if ( is_page( 'add-new-post' ) ) {
+			return true;
+		}
+		$path = wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH );
+		return 'add-new-post' === trim( (string) $path, '/' );
 	}
 
 	/**
