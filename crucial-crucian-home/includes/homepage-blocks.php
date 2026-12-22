@@ -146,31 +146,7 @@ function cc_home_listing_row_block( $title, $slug, $term_id, $query_id ) {
 							),
 						),
 						array(
-							cc_home_parsed_block(
-								'core/post-featured-image',
-								array(
-									'isLink'      => true,
-									'aspectRatio' => '4/3',
-								)
-							),
-							cc_home_parsed_block(
-								'core/post-title',
-								array(
-									'isLink' => true,
-								)
-							),
-							cc_home_parsed_block(
-								'core/post-terms',
-								array(
-									'term' => 'listora_listing_cat',
-								)
-							),
-							cc_home_parsed_block(
-								'core/post-terms',
-								array(
-									'term' => 'listora_listing_location',
-								)
-							),
+							cc_home_parsed_block( 'cc/listing-card' ),
 						)
 					),
 					cc_home_parsed_block(

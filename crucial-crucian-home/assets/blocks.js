@@ -57,6 +57,18 @@
 		}
 	} );
 
+	blocks.registerBlockType( 'cc/listing-card', {
+		apiVersion: 3,
+		title: 'Listing card',
+		icon: 'index-card',
+		category: 'widgets',
+		usesContext: [ 'postId', 'postType' ],
+		edit: editWithPreview( 'cc/listing-card' ),
+		save: function () {
+			return null;
+		}
+	} );
+
 	blocks.registerBlockType( 'cc/activity', {
 		apiVersion: 3,
 		title: 'Activity',

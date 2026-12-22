@@ -79,6 +79,23 @@ class CC_Home_Blocks {
 		);
 
 		register_block_type(
+			'cc/listing-card',
+			array(
+				'api_version'     => 3,
+				'title'           => 'Listing card',
+				'category'        => 'widgets',
+				'icon'            => 'index-card',
+				'description'     => 'The same listing card used on directory pages.',
+				'uses_context'    => array( 'postId', 'postType' ),
+				'editor_script'   => 'cc-home-blocks',
+				'render_callback' => array( __CLASS__, 'render_listing_card' ),
+				'supports'        => array(
+					'html' => false,
+				),
+			)
+		);
+
+		register_block_type(
 			'cc/activity',
 			array(
 				'api_version'     => 3,
@@ -147,5 +164,32 @@ class CC_Home_Blocks {
 	 */
 	public static function render_activity() {
 		return CC_Home::activity_html();
+	}
+
+	/**
+	 * Directory listing card for the current loop item.
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @param string               $content    Block content.
+	 * @param \WP_Block            $block      Block instance.
+	 * @return string
+	 */
+	public static function render_listing_card( $attributes, $content, $block ) {
+		$post_id = isset( $block->context['postId'] ) ? (int) $block->context['postId'] : 0;
+		if ( ! $post_id ) {
+			$post_id = (int) get_the_ID();
+		}
+		if ( ! $post_id || 'listora_listing' !== get_post_type( $post_id ) ) {
+			return '';
+		}
+		if ( function_exists( 'cc_render_listing_card' ) ) {
+			$card = cc_render_listing_card( $post_id );
+		} else {
+			$card = '';
+		}
+		if ( '' === trim( (string) $card ) ) {
+			return '';
+		}
+		return '<div class="cc-home-card">' . $card . '</div>';
 	}
 }

@@ -20,185 +20,6 @@ class CC_Home {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'replace_shortcode' ), 99 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 160 );
-		add_filter( 'spectra_pro_loop_builder_query_args', array( __CLASS__, 'prefer_pictured_listings' ), 10, 2 );
-		add_filter( 'render_block_core/post-featured-image', array( __CLASS__, 'mark_listing_image' ), 10, 2 );
-	}
-
-	/**
-	 * Homepage listing rows show places with pictures before empty cards.
-	 *
-	 * @param array<string, mixed> $query_args Query arguments.
-	 * @param \WP_Block            $block      Loop Builder block.
-	 * @return array<string, mixed>
-	 */
-	public static function prefer_pictured_listings( $query_args, $block ) {
-		$query_id = 0;
-		if ( isset( $block->context['spectra-pro/loop-builder/queryId'] ) ) {
-			$query_id = (int) $block->context['spectra-pro/loop-builder/queryId'];
-		} elseif ( isset( $block->attributes['queryId'] ) ) {
-			$query_id = (int) $block->attributes['queryId'];
-		}
-		if ( $query_id < 96401 || $query_id > 96408 ) {
-			return $query_args;
-		}
-
-		$term_id = self::listing_term_id( $query_args );
-		if ( ! $term_id ) {
-			return $query_args;
-		}
-
-		$picked = self::pictured_listing_ids( $term_id, 6 );
-		if ( ! $picked ) {
-			return $query_args;
-		}
-
-		$query_args['post__in']       = $picked;
-		$query_args['orderby']        = 'post__in';
-		$query_args['posts_per_page'] = count( $picked );
-		return $query_args;
-	}
-
-	/**
-	 * Mark logo thumbnails so the card can show the whole mark.
-	 *
-	 * @param string    $content Block HTML.
-	 * @param \WP_Block $block   Featured image block.
-	 * @return string
-	 */
-	public static function mark_listing_image( $content, $block ) {
-		if ( '' === trim( (string) $content ) ) {
-			return $content;
-		}
-		$post_id = 0;
-		if ( isset( $block->context['postId'] ) ) {
-			$post_id = (int) $block->context['postId'];
-		}
-		if ( ! $post_id ) {
-			$post_id = (int) get_the_ID();
-		}
-		$kind = ( $post_id && 'listora_listing' === get_post_type( $post_id ) ) ? self::listing_image_kind( $post_id ) : 'none';
-		if ( 'logo' !== $kind && preg_match( '/src="([^"]+)"/', $content, $src ) && preg_match( '/logo/i', $src[1] ) ) {
-			$width = preg_match( '/\bwidth="(\d+)"/', $content, $size ) ? (int) $size[1] : 0;
-			$kind  = ( $width >= 700 ) ? 'photo' : 'logo';
-		}
-		if ( 'logo' !== $kind ) {
-			return $content;
-		}
-		if ( false === strpos( $content, 'cc-card-logo' ) ) {
-			$content = preg_replace( '/class="/', 'class="cc-card-logo ', $content, 1 );
-		}
-		return str_replace( 'object-fit:cover', 'object-fit:contain', $content );
-	}
-
-	/**
-	 * Photo, logo, or none for a listing thumbnail.
-	 *
-	 * @param int $post_id Listing ID.
-	 * @return string
-	 */
-	public static function listing_image_kind( $post_id ) {
-		$thumb_id = get_post_thumbnail_id( $post_id );
-		if ( ! $thumb_id ) {
-			return 'none';
-		}
-		$file = basename( (string) get_attached_file( $thumb_id ) );
-		$meta = wp_get_attachment_metadata( $thumb_id );
-		$width  = isset( $meta['width'] ) ? (int) $meta['width'] : 0;
-		$height = isset( $meta['height'] ) ? (int) $meta['height'] : 0;
-		$logo_name = false !== stripos( $file, 'logo' );
-		$small     = $width && $height && ( $width < 500 || $height < 500 );
-		$extreme   = $width && $height && ( max( $width, $height ) / max( 1, min( $width, $height ) ) > 2.4 );
-		if ( ( $logo_name && ( $small || $extreme || ! $width || ! $height ) ) || ( $width && $height && $width < 400 && $height < 400 ) ) {
-			return 'logo';
-		}
-		return 'photo';
-	}
-
-	/**
-	 * Category term used by a homepage listing loop.
-	 *
-	 * @param array<string, mixed> $query_args Query arguments.
-	 * @return int
-	 */
-	private static function listing_term_id( $query_args ) {
-		$tax_query = isset( $query_args['tax_query'] ) && is_array( $query_args['tax_query'] ) ? $query_args['tax_query'] : array();
-		$stack     = array( $tax_query );
-		while ( $stack ) {
-			$clause = array_pop( $stack );
-			if ( ! is_array( $clause ) ) {
-				continue;
-			}
-			if ( isset( $clause['taxonomy'] ) && 'listora_listing_cat' === $clause['taxonomy'] && ! empty( $clause['terms'] ) ) {
-				$terms = (array) $clause['terms'];
-				return (int) reset( $terms );
-			}
-			foreach ( $clause as $child ) {
-				if ( is_array( $child ) ) {
-					$stack[] = $child;
-				}
-			}
-		}
-		return 0;
-	}
-
-	/**
-	 * Newest listings with photos, then logos, then the rest.
-	 *
-	 * @param int $term_id Category term.
-	 * @param int $limit   Card count.
-	 * @return array<int, int>
-	 */
-	private static function pictured_listing_ids( $term_id, $limit ) {
-		$base = array(
-			'post_type'      => 'listora_listing',
-			'post_status'    => 'publish',
-			'posts_per_page' => 48,
-			'fields'         => 'ids',
-			'no_found_rows'  => true,
-			'tax_query'      => array(
-				array(
-					'taxonomy' => 'listora_listing_cat',
-					'field'    => 'term_id',
-					'terms'    => (int) $term_id,
-				),
-			),
-		);
-		$with_image = get_posts(
-			array_merge(
-				$base,
-				array(
-					'meta_query' => array(
-						array(
-							'key'     => '_thumbnail_id',
-							'compare' => 'EXISTS',
-						),
-					),
-				)
-			)
-		);
-		$photos = array();
-		$logos  = array();
-		foreach ( $with_image as $listing_id ) {
-			if ( 'photo' === self::listing_image_kind( $listing_id ) ) {
-				$photos[] = (int) $listing_id;
-			} else {
-				$logos[] = (int) $listing_id;
-			}
-		}
-		$picked = array_slice( array_merge( $photos, $logos ), 0, $limit );
-		if ( count( $picked ) >= $limit ) {
-			return $picked;
-		}
-		$rest = get_posts(
-			array_merge(
-				$base,
-				array(
-					'posts_per_page' => $limit,
-					'post__not_in'   => $picked,
-				)
-			)
-		);
-		return array_slice( array_merge( $picked, array_map( 'intval', $rest ) ), 0, $limit );
 	}
 
 	/**
@@ -254,6 +75,52 @@ class CC_Home {
 		}
 		$css .= '}';
 		wp_add_inline_style( 'cc-home-page', $css );
+		self::enqueue_listing_card_assets();
+	}
+
+	/**
+	 * Load the same Listora card styles and scripts the directory pages use.
+	 *
+	 * @return void
+	 */
+	private static function enqueue_listing_card_assets() {
+		$styles = array(
+			'listora-variables'          => 'wb-listora/assets/css/listora-variables.layer.css',
+			'listora-base'               => 'wb-listora/assets/css/listora-base.layer.css',
+			'listora-components'         => 'wb-listora/assets/css/listora-components.layer.css',
+			'listora-listing-card-style' => 'wb-listora/blocks/listing-card/style.layer.css',
+		);
+		foreach ( $styles as $handle => $path ) {
+			$file = WP_PLUGIN_DIR . '/' . $path;
+			if ( ! file_exists( $file ) ) {
+				continue;
+			}
+			if ( ! wp_style_is( $handle, 'registered' ) ) {
+				wp_register_style( $handle, plugins_url( $path ), array(), '2.1.4' );
+			}
+			wp_enqueue_style( $handle );
+		}
+
+		$scripts = array(
+			'listora-image-fallback' => 'wb-listora/assets/js/listora-image-fallback.js',
+		);
+		foreach ( $scripts as $handle => $path ) {
+			$file = WP_PLUGIN_DIR . '/' . $path;
+			if ( ! file_exists( $file ) ) {
+				continue;
+			}
+			if ( ! wp_script_is( $handle, 'registered' ) ) {
+				wp_register_script( $handle, plugins_url( $path ), array(), '2.1.4', true );
+			}
+			wp_enqueue_script( $handle );
+		}
+
+		if ( wp_script_is( 'listora-listing-grid-view', 'registered' ) ) {
+			wp_enqueue_script( 'listora-listing-grid-view' );
+		}
+		if ( function_exists( 'wp_enqueue_script_module' ) && file_exists( WP_PLUGIN_DIR . '/wb-listora/build/interactivity/store.js' ) ) {
+			wp_enqueue_script_module( 'listora-directory-store', plugins_url( 'wb-listora/build/interactivity/store.js' ), array( '@wordpress/interactivity' ), '2.1.4' );
+		}
 	}
 
 	/**
