@@ -375,10 +375,12 @@ body.home {
 }
 
 body.home #cc-home-activity .cc-activity-card a {
-	background: #f7f1e6 !important;
-	border: 1px solid rgba(92, 74, 52, 0.16) !important;
+	background: #fff !important;
+	border: 1px solid rgba(92, 74, 52, 0.12) !important;
 	border-radius: 18px !important;
 	color: #0c2428 !important;
+	padding: 18px 20px !important;
+	gap: 12px;
 }
 
 #cc-home-signup-visitor .wp-block-spectra-pro-form-button,
