@@ -157,25 +157,77 @@ body.home .entry-content .wp-block-spectra-button {
 }
 
 [id^="cc-home-row-"] .wp-block-spectra-pro-loop-builder-child-template {
-	display: grid !important;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
+	display: flex !important;
+	gap: 17px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
 	list-style: none;
 	margin: 0;
-	padding: 0;
+	padding: 4px 0 16px;
+	-webkit-overflow-scrolling: touch;
 }
 
 [id^="cc-home-row-"] .spectra-block-post,
 [id^="cc-home-row-"] .cc-home-card {
+	flex: 0 0 var(--cc-archive-card);
+	width: var(--cc-archive-card);
 	min-width: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;
 	background: transparent;
+	scroll-snap-align: start;
 }
 
 [id^="cc-home-row-"] .cc-home-card .listora-card {
+	width: 100%;
 	height: 100%;
+}
+
+.cc-home-row__tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cc-home-row__btn {
+	width: 40px;
+	height: 40px;
+	border: 1px solid #d5d5d5;
+	border-radius: 999px;
+	background: #fff;
+	cursor: pointer;
+	font-size: 18px;
+	line-height: 1;
+}
+
+.cc-home-row__all {
+	margin-left: 6px;
+	font-weight: 600;
+	text-decoration: none;
+	color: #06262c;
+}
+
+body.home {
+	--cc-archive-card: calc(175px + (100vw - 1024px) * 0.19);
+}
+
+@media (max-width: 900px) {
+	body.home {
+		--cc-archive-card: calc(235px + (100vw - 768px) * 0.333);
+	}
+}
+
+@media (max-width: 700px) {
+	body.home {
+		--cc-archive-card: calc((100vw - 47px) / 2);
+	}
+}
+
+@media (max-width: 600px) {
+	body.home {
+		--cc-archive-card: calc(100vw - 30px);
+	}
 }
 
 #cc-home-signup .wp-block-spectra-container {
@@ -246,9 +298,6 @@ body.home .cc-annual-banner {
 }
 
 @media (max-width: 900px) {
-	#cc-home-explore .wp-block-spectra-buttons,
-	#cc-home-explore .spectra-buttons,
-	[id^="cc-home-row-"] .wp-block-spectra-pro-loop-builder-child-template,
 	#cc-home-activity .cc-home-activity-list {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -275,7 +324,6 @@ body.home .cc-annual-banner {
 		order: -1;
 	}
 
-	[id^="cc-home-row-"] .wp-block-spectra-pro-loop-builder-child-template,
 	#cc-home-activity .cc-home-activity-list {
 		grid-template-columns: 1fr;
 	}

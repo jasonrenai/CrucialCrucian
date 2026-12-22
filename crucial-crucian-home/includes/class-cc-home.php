@@ -76,6 +76,13 @@ class CC_Home {
 		$css .= '}';
 		wp_add_inline_style( 'cc-home-page', $css );
 		self::enqueue_listing_card_assets();
+		wp_enqueue_script(
+			'cc-home-slider',
+			plugins_url( 'assets/home-slider.js', CC_HOME_FILE ),
+			array(),
+			CC_HOME_VERSION,
+			true
+		);
 	}
 
 	/**

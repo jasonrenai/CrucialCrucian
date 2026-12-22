@@ -100,6 +100,16 @@ function cc_home_container_block( $attrs, $inner ) {
  */
 function cc_home_listing_row_block( $title, $slug, $term_id, $query_id ) {
 	$home = untrailingslashit( home_url() );
+	$prev = sprintf(
+		/* translators: %s: listing row title. */
+		__( 'Previous %s', 'crucial-crucian-home' ),
+		$title
+	);
+	$next = sprintf(
+		/* translators: %s: listing row title. */
+		__( 'Next %s', 'crucial-crucian-home' ),
+		$title
+	);
 	return cc_home_container_block(
 		array(
 			'anchor'  => 'cc-home-row-' . $slug,
@@ -117,7 +127,13 @@ function cc_home_listing_row_block( $title, $slug, $term_id, $query_id ) {
 				),
 				array(
 					cc_home_text_block( $title, 'h2' ),
-					cc_home_button_block( 'View all', $home . '/listing-category/' . $slug . '/' ),
+					array(
+						'blockName'    => 'core/html',
+						'attrs'        => array(),
+						'innerBlocks'  => array(),
+						'innerHTML'    => '<div class="cc-home-row__tools"><button type="button" class="cc-home-row__btn" data-cc-home-scroll="prev" aria-label="' . esc_attr( $prev ) . '">&#8592;</button><button type="button" class="cc-home-row__btn" data-cc-home-scroll="next" aria-label="' . esc_attr( $next ) . '">&#8594;</button><a class="cc-home-row__all" href="' . esc_url( $home . '/listing-category/' . $slug . '/' ) . '">' . esc_html__( 'View all', 'crucial-crucian-home' ) . '</a></div>',
+						'innerContent' => array( '<div class="cc-home-row__tools"><button type="button" class="cc-home-row__btn" data-cc-home-scroll="prev" aria-label="' . esc_attr( $prev ) . '">&#8592;</button><button type="button" class="cc-home-row__btn" data-cc-home-scroll="next" aria-label="' . esc_attr( $next ) . '">&#8594;</button><a class="cc-home-row__all" href="' . esc_url( $home . '/listing-category/' . $slug . '/' ) . '">' . esc_html__( 'View all', 'crucial-crucian-home' ) . '</a></div>' ),
+					),
 				)
 			),
 			cc_home_parsed_block(
@@ -126,7 +142,7 @@ function cc_home_listing_row_block( $title, $slug, $term_id, $query_id ) {
 					'variationSelected' => true,
 					'queryId'           => (int) $query_id,
 					'query'             => array(
-						'perPage'  => 6,
+						'perPage'  => 12,
 						'postType' => 'listora_listing',
 						'order'    => 'desc',
 						'orderBy'  => 'date',
@@ -240,27 +256,6 @@ function cc_home_register_block() {
 function cc_home_block_markup() {
 	$home = untrailingslashit( home_url() );
 
-	$categories = array(
-		array( 'Eat', $home . '/listing-category/dining/' ),
-		array( 'Stay', $home . '/listing-category/lodging/' ),
-		array( 'Beaches', $home . '/listing-category/beaches/' ),
-		array( 'Move', $home . '/listing-category/excursions/' ),
-		array( 'Shop', $home . '/listing-category/shopping/' ),
-		array( 'Services', $home . '/listing-category/services/' ),
-	);
-
-	$category_buttons = array();
-	foreach ( $categories as $category ) {
-		$category_buttons[] = cc_home_parsed_block(
-			'spectra/button',
-			array(
-				'text'     => $category[0],
-				'linkURL'  => $category[1],
-				'showText' => true,
-			)
-		);
-	}
-
 	$rows = array(
 		array( 'Attractions', 'attractions', 809, 96401 ),
 		array( 'Beaches', 'beaches', 812, 96402 ),
@@ -273,39 +268,6 @@ function cc_home_block_markup() {
 	);
 
 	$blocks = array(
-		cc_home_container_block(
-			array(
-				'anchor'  => 'cc-home-hero',
-				'htmlTag' => 'section',
-			),
-			array(
-				cc_home_text_block( 'St. Croix, St. Thomas, and the islands around them', 'p' ),
-				cc_home_text_block( 'Find a place worth the trip.', 'h1' ),
-				cc_home_text_block( 'Search beaches, kitchens, rooms, and the people who keep them. Listings go live after the phone is verified.', 'p' ),
-				cc_home_parsed_block(
-					'cc/home-search',
-					array(
-						'buttonLabel' => 'Search',
-						'placeholder' => 'Beach, bakery, ferry',
-					)
-				),
-			)
-		),
-		cc_home_container_block(
-			array(
-				'anchor'  => 'cc-home-explore',
-				'htmlTag' => 'section',
-			),
-			array(
-				cc_home_text_block( 'Explore', 'p' ),
-				cc_home_text_block( 'Start with what you came for.', 'h2' ),
-				cc_home_parsed_block(
-					'spectra/buttons',
-					array(),
-					$category_buttons
-				),
-			)
-		),
 		cc_home_container_block(
 			array(
 				'anchor'  => 'cc-home-events',
