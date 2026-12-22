@@ -4,4 +4,6 @@ Places native cards and standard display units through WB Ad Manager.
 
 Settings → Native Flow controls activity-feed and archive frequency, category switches, and the house ad background image, ad text, and title.
 
+The Advertise page and the logged-out advertiser dashboard read package names, prices, impression limits, and durations from WB Ad Manager.
+
 House ads and paid placements are managed in WB Ad Manager.

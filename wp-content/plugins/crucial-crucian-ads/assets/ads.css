@@ -300,6 +300,23 @@ body .wbam-placement.wbam-placement-header:not(.wbam-placement-sticky) {
 	padding-left: 20px;
 }
 
+.cc-ad-packages {
+	margin: 0 0 1.2em;
+}
+
+.cc-ad-package {
+	margin: 0 0 1em;
+}
+
+.cc-ad-package__price,
+.cc-ad-package__detail {
+	margin: 0;
+}
+
+.cc-ad-package__detail {
+	color: #5c564c;
+}
+
 .cc-ads-funnel__start {
 	font-weight: 600;
 }
