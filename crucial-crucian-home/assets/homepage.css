@@ -46,10 +46,19 @@ body.home .entry-content .wp-block-spectra-button {
 #cc-home-about,
 #cc-home-signup,
 #cc-home-activity,
-[id^="cc-home-row-"] {
+body.home [id^="cc-home-row-"] {
 	width: min(1120px, calc(100% - 32px));
+	max-width: min(1120px, calc(100% - 32px));
 	margin-left: auto;
 	margin-right: auto;
+}
+
+body.home #cc-home-events,
+body.home #cc-home-activity,
+body.home [id^="cc-home-row-"],
+body.home [id^="cc-home-row-"] .wp-block-spectra-container {
+	padding-left: 0;
+	padding-right: 0;
 }
 
 #cc-home-hero,
@@ -227,6 +236,21 @@ body.home {
 @media (max-width: 600px) {
 	body.home {
 		--cc-archive-card: calc(100vw - 30px);
+	}
+
+	body.home [id^="cc-home-row-"] {
+		width: 100%;
+		max-width: 100%;
+		margin-left: 0;
+		margin-right: 0;
+		padding-left: 15px;
+		padding-right: 15px;
+		box-sizing: border-box;
+	}
+
+	body.home [id^="cc-home-row-"] .wp-block-spectra-container {
+		padding-left: 0;
+		padding-right: 0;
 	}
 }
 
