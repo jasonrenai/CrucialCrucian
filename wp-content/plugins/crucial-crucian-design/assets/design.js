@@ -86,15 +86,58 @@
 		browse.insertBefore(heading, browse.firstChild);
 	}
 
+	function isPhoneScroller() {
+		return window.matchMedia('(max-width: 700px)').matches;
+	}
+
+	function alignPhoneScrollers() {
+		var scrollers = document.querySelectorAll('.cc-home-scroller');
+		if (!scrollers.length) {
+			return;
+		}
+		var phone = isPhoneScroller();
+		var gap = 12;
+		var card = Math.round((document.documentElement.clientWidth - gap) / 1.5);
+		Array.prototype.forEach.call(scrollers, function (scroller) {
+			if (!phone) {
+				Array.prototype.forEach.call(scroller.querySelectorAll('.cc-home-card, .cc-listing-card'), function (item) {
+					item.style.removeProperty('flex');
+					item.style.removeProperty('width');
+					item.style.removeProperty('min-width');
+					item.style.removeProperty('max-width');
+				});
+				return;
+			}
+			scroller.style.setProperty('padding-left', '0px', 'important');
+			scroller.style.setProperty('padding-right', '0px', 'important');
+			scroller.style.setProperty('scroll-padding-left', '0px', 'important');
+			scroller.style.setProperty('gap', gap + 'px', 'important');
+			Array.prototype.forEach.call(scroller.querySelectorAll('.cc-home-card, .cc-listing-card'), function (item) {
+				item.style.setProperty('flex', '0 0 ' + card + 'px', 'important');
+				item.style.setProperty('width', card + 'px', 'important');
+				item.style.setProperty('min-width', card + 'px', 'important');
+				item.style.setProperty('max-width', card + 'px', 'important');
+			});
+		});
+	}
+
 	function run() {
 		reorderArchiveMap();
 		fillListingMain();
 		movePostAd();
 		hideEmptyAuthor();
 		eventsTitle();
+		alignPhoneScrollers();
 	}
 
 	document.addEventListener('DOMContentLoaded', run);
-	window.addEventListener('load', run);
-	window.addEventListener('resize', reorderArchiveMap);
+	window.addEventListener('load', function () {
+		run();
+		window.setTimeout(alignPhoneScrollers, 50);
+		window.setTimeout(alignPhoneScrollers, 300);
+	});
+	window.addEventListener('resize', function () {
+		reorderArchiveMap();
+		window.setTimeout(alignPhoneScrollers, 0);
+	});
 })();
