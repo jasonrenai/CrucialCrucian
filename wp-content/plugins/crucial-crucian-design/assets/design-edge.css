@@ -1,0 +1,644 @@
+/* Quiet page ground. Color stays in photos, the annual banner, and map tiles. */
+body {
+	background: #f7f7f5;
+}
+
+body .site,
+body #page,
+body #content,
+body .site-content {
+	background: transparent;
+}
+
+/* Header ad well: keep the creative, drop the tall gray field. */
+body .wbam-placement.wbam-placement-header:not(.wbam-placement-sticky) {
+	padding: 8px 12px 4px !important;
+	background: #f7f7f5 !important;
+	min-height: 0 !important;
+}
+
+.wbam-placement-header .wbam-ad-label {
+	margin: 0 0 4px !important;
+	font-size: 10px !important;
+	letter-spacing: 0.06em;
+	color: #8a847a !important;
+}
+
+.wbam-placement-header img {
+	max-height: 90px;
+	width: auto;
+	object-fit: contain;
+}
+
+/* Join bar repeats Login and Register. */
+.reign-header-top {
+	display: none !important;
+}
+
+#masthead.site-header,
+#masthead .reign-fallback-header {
+	min-height: 0 !important;
+}
+
+/* Phone header: logo row only. The category strip lives in the menu. */
+@media (max-width: 1023px) {
+	body:not(.mobile-panel-open) #masthead .rg-hdr-v4-row-2,
+	#masthead .rg-hdr-v4-row-3 {
+		height: 0 !important;
+		min-height: 0 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		overflow: hidden !important;
+		border: 0 !important;
+	}
+
+	body:not(.mobile-panel-open) #masthead .rg-hdr-v4-row-2 #cc-spectra-header,
+	#masthead .rg-hdr-v4-row-3 #cc-spectra-header {
+		display: none !important;
+	}
+
+	body.mobile-panel-open #masthead .rg-hdr-v4-row-2 {
+		display: block !important;
+		position: fixed !important;
+		inset: 0 !important;
+		height: 100vh !important;
+		min-height: 100vh !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		overflow: visible !important;
+		z-index: 100000 !important;
+		background: transparent !important;
+	}
+
+	body.mobile-panel-open #primary-navbar {
+		display: block !important;
+		visibility: visible !important;
+		height: auto !important;
+		overflow: visible !important;
+	}
+
+	#masthead,
+	#masthead .reign-fallback-header,
+	#masthead .reign-nav-top-bar,
+	#masthead .rg-hdr-v4-row-1 {
+		min-height: 0 !important;
+		height: auto !important;
+		padding-top: 0 !important;
+		padding-bottom: 0 !important;
+	}
+
+	#masthead .reign-nav-top-bar {
+		padding-top: 8px !important;
+		padding-bottom: 8px !important;
+	}
+}
+
+/* Phone menu: category links as a vertical list. Desktop keeps the header strip. */
+@media (max-width: 1023px) {
+	#primary-navbar {
+		background: #fff;
+	}
+
+	#primary-navbar #cc-spectra-header.wp-block-spectra-container {
+		display: flex !important;
+		flex-flow: column nowrap !important;
+		align-items: stretch !important;
+		justify-content: flex-start !important;
+		gap: 0 !important;
+		width: 100% !important;
+		max-width: 100% !important;
+		height: auto !important;
+		padding: 8px 20px 24px !important;
+		overflow: visible !important;
+		background: #fff !important;
+	}
+
+	#primary-navbar #cc-spectra-header .wp-block-spectra-button {
+		display: flex !important;
+		justify-content: flex-start !important;
+		width: 100% !important;
+		padding: 14px 4px !important;
+		color: #153045 !important;
+		font-size: 16px !important;
+		letter-spacing: 0 !important;
+		text-transform: none !important;
+		border-bottom: 1px solid #ececec !important;
+		white-space: normal !important;
+	}
+
+	#primary-navbar #cc-spectra-header .spectra-icon,
+	#primary-navbar #cc-spectra-header .spectra-button__icon {
+		color: #153045 !important;
+		fill: currentColor !important;
+	}
+
+	#primary-navbar .header-right,
+	#primary-navbar .reign-header-icons {
+		display: none !important;
+	}
+}
+
+/* Picture-forward listing cards: square photo, title, one location. */
+.listora-card--standard,
+.cc-home-card .listora-card,
+.cc-event-card {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 0 !important;
+}
+
+.listora-card--standard .listora-card__image-link,
+.listora-card--standard .listora-card__image-placeholder,
+.cc-event-card .listora-card__image-link {
+	border-radius: 12px !important;
+	overflow: hidden !important;
+}
+
+.listora-card--standard .listora-card__body,
+.cc-event-card .listora-card__body {
+	padding: 10px 2px 4px !important;
+	background: transparent !important;
+}
+
+.listora-card__badges,
+.listora-card__custom-badges,
+.listora-card__features,
+.listora-card__actions,
+.listora-card__compare,
+.listora-card .listora-compare-btn,
+.listora-card .listora-card__quick-view {
+	display: none !important;
+}
+
+.listora-card__title {
+	margin: 0 0 4px !important;
+	font-size: 15px !important;
+	line-height: 1.3 !important;
+	font-weight: 600 !important;
+}
+
+.listora-card__title a {
+	color: #153045 !important;
+	text-decoration: none !important;
+}
+
+.listora-card__location {
+	margin: 0 !important;
+	color: #666d77 !important;
+	font-size: 13px !important;
+	font-style: normal !important;
+}
+
+.listora-card__location svg {
+	display: none !important;
+}
+
+.listora-card__favorite {
+	background: rgba(255, 255, 255, 0.92) !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.cc-event-card .listora-card__title,
+.cc-event-card .listora-card__title a {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	white-space: normal !important;
+}
+
+/* Archive toolbar stays one quiet line. */
+.listora-grid-wrapper .listora-grid-header,
+.listora-directory-toolbar,
+.listora-results-bar {
+	margin: 8px 0 12px !important;
+}
+
+@media (max-width: 700px) {
+	.listora-search__type-tabs,
+	.listora-search__type-tabs-wrap,
+	.listora-type-filter,
+	.listora-listing-types,
+	.listora-search__types,
+	.listora-directory-types {
+		display: flex !important;
+		flex-wrap: nowrap !important;
+		overflow-x: auto !important;
+		gap: 8px !important;
+		-webkit-overflow-scrolling: touch;
+	}
+}
+
+/* Phone listing archives: listings first, then a short map. */
+@media (max-width: 900px) {
+	body.cc-split-map .listora-map-wrapper,
+	body.cc-directory-archive .listora-map-wrapper,
+	body.listora-term-archive .listora-map-wrapper,
+	body.post-type-archive-listora_listing .listora-map-wrapper {
+		height: 220px !important;
+		min-height: 220px !important;
+		margin: 16px 0 8px !important;
+	}
+
+	body.cc-split-map .listora-map,
+	body.cc-directory-archive .listora-map,
+	body.listora-term-archive .listora-map {
+		height: 220px !important;
+		min-height: 220px !important;
+	}
+}
+
+/* Single listing: one action row, one facts block, one address. */
+.single-listora_listing .listora-detail__address,
+.single-listora_listing .listora-detail__map-plus-code,
+.single-listora_listing .listora-detail__owner-card,
+.single-listora_listing .listora-detail__features ~ .listora-detail__tags,
+.single-listora_listing .listora-detail__panel:has(.listora-detail__features) .listora-detail__tags,
+.single-listora_listing .listora-detail__related {
+	display: none !important;
+}
+
+.single-listora_listing .listora-detail__actions {
+	display: flex !important;
+	flex-wrap: wrap !important;
+	gap: 8px !important;
+	margin: 12px 0 8px !important;
+}
+
+.single-listora_listing .listora-detail__actions .listora-btn--ghost[data-listora-track="share"],
+.single-listora_listing .listora-detail-compare,
+.single-listora_listing .listora-detail__more {
+	display: none !important;
+}
+
+.single-listora_listing .listora-detail__features,
+.single-listora_listing .listora-detail__hours-card,
+.single-listora_listing .listora-detail__contact-card {
+	background: #fff;
+	border: 0;
+	border-radius: 16px;
+	padding: 16px 18px;
+	margin: 0 0 16px;
+}
+
+.single-listora_listing .listora-detail__content {
+	align-items: start;
+}
+
+@media (min-width: 901px) {
+	.single-listora_listing .listora-detail__mobile-bar {
+		display: none !important;
+	}
+}
+
+@media (max-width: 900px) {
+	.single-listora_listing .listora-detail__actions {
+		display: none !important;
+	}
+
+	.single-listora_listing .listora-detail__mobile-bar {
+		display: flex !important;
+	}
+
+	.single-listora_listing,
+	.single-listora_listing #cc-site-footer {
+		padding-bottom: 88px;
+	}
+}
+
+/* Blog cards: photo, title, date. No excerpt. */
+body.cc-post-archive .wb-grid-view,
+body.blog .wb-grid-view,
+body.archive .wb-grid-view {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	padding: 0 !important;
+}
+
+body.cc-post-archive .wb-grid-view .rg-post-thumbnail,
+body.blog .wb-grid-view .rg-post-thumbnail,
+body.archive .wb-grid-view .rg-post-thumbnail {
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+body.cc-post-archive .wb-grid-view .entry-content,
+body.blog .wb-grid-view .entry-content,
+body.archive .wb-grid-view .entry-content,
+body.cc-post-archive .wb-grid-view .read-more,
+body.blog .wb-grid-view .read-more,
+body.archive .wb-grid-view .read-more,
+body.cc-post-archive .wb-grid-view .avatar,
+body.blog .wb-grid-view .avatar,
+body.archive .wb-grid-view .avatar,
+body.cc-post-archive .wb-grid-view .author,
+body.blog .wb-grid-view .author,
+body.archive .wb-grid-view .author,
+body.cc-post-archive .wb-grid-view .cat-links,
+body.blog .wb-grid-view .cat-links,
+body.archive .wb-grid-view .cat-links {
+	display: none !important;
+}
+
+body.cc-post-archive .wb-grid-view .entry-title,
+body.blog .wb-grid-view .entry-title,
+body.archive .wb-grid-view .entry-title {
+	margin: 10px 0 4px !important;
+	font-size: 16px !important;
+	line-height: 1.3 !important;
+}
+
+body.cc-post-archive .wb-grid-view .entry-meta,
+body.blog .wb-grid-view .entry-meta,
+body.archive .wb-grid-view .entry-meta {
+	margin: 0 !important;
+	color: #666d77 !important;
+	font-size: 13px !important;
+}
+
+body.cc-post-archive .wb-grid-view .rg-post-content,
+body.blog .wb-grid-view .rg-post-content,
+body.archive .wb-grid-view .rg-post-content {
+	padding: 0 !important;
+}
+
+/* Blog post opening. */
+body.single-post .bpmb-reading-info,
+body.single-post .bpmb-reading-progress-container {
+	display: none !important;
+}
+
+body.single-post .reign-author-info.is-empty,
+body.single-post .entry-author.is-empty,
+body.single-post .reign-author-info:has(.author-description:empty),
+body.single-post .entry-author:has(.author-description:empty) {
+	display: none !important;
+}
+
+body.single-post .wbam-placement-before-content,
+body.single-post .entry-content > .wbam-placement {
+	margin: 24px 0 !important;
+}
+
+body.single-post .related-posts .entry-content,
+body.single-post .related-posts .read-more,
+body.single-post .related-posts .avatar,
+body.single-post .related-post .entry-content,
+body.single-post .jp-relatedposts .jp-relatedposts-post-excerpt {
+	display: none !important;
+}
+
+/* Events heading and wrapping titles. */
+.cc-events-browse__title {
+	margin: 8px 0 16px;
+	color: #153045;
+	font-size: 28px;
+	line-height: 1.2;
+	font-weight: 700;
+}
+
+.cc-events-browse__grid {
+	display: grid !important;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+	gap: 20px !important;
+}
+
+@media (max-width: 700px) {
+	.cc-events-browse__title {
+		font-size: 22px;
+	}
+
+	.cc-events-browse__grid {
+		grid-template-columns: 1fr !important;
+	}
+}
+
+/* Homepage cards sit on the page ground. */
+body.home .cc-home-card .listora-card {
+	background: transparent !important;
+}
+
+.cc-activity-card a {
+	border: 0 !important;
+	background: #fff !important;
+	border-radius: 16px !important;
+}
+
+/* Single blog post: keep the story, drop panel outlines. */
+body.single-post .entry-header,
+body.single-post .rg-post-meta,
+body.single-post article.wb-grid-view {
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+body.single-post .tag-links a,
+body.single-post .cat-links a,
+body.single-post .reign-related-post .tag,
+body.single-post .reign-related-post a.tag {
+	border: 0 !important;
+	background: transparent !important;
+	padding: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+body.single-post .reign-social-box,
+body.single-post .reign-social-box-wrap,
+body.single-post .reign-related-post-wrap,
+body.single-post .reign-posts-nav,
+body.single-post .reign-posts-nav-inner,
+body.single-post .comment-respond,
+body.single-post .comments-area {
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	background: transparent !important;
+}
+
+body.single-post .reign-related-post-wrap {
+	padding: 0 !important;
+}
+
+body.single-post .reign-related-post .entry-thumbnail-wrapper,
+body.single-post .reign-related-post img {
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+body.single-post .reign-posts-nav {
+	margin-top: 24px;
+}
+
+/* BuddyNext: quieter rails, heroes, cards, and sidebar panels. */
+.bn-app__rail,
+.bn-app__right,
+.bn-explore-hero,
+.bn-guest-banner,
+.bn-sidebar-card,
+.bn-sidebar-widget,
+.ec-card,
+.bn-event-card,
+.bn-member-row {
+	border: 0 !important;
+	box-shadow: none !important;
+}
+
+.bn-explore-hero,
+.bn-guest-banner,
+.bn-sidebar-card,
+.bn-sidebar-widget {
+	background: #fff;
+	border-radius: 16px;
+}
+
+.ec-card,
+.bn-event-card,
+.bn-member-row {
+	background: transparent !important;
+}
+
+.bn-app__rail {
+	background: transparent !important;
+}
+
+.bn-explore-filters .bn-explore-filter,
+.bn-app .bn-btn[data-variant="secondary"],
+.bn-members-toolbar input,
+.bn-members-toolbar select {
+	box-shadow: none !important;
+}
+
+.bn-sidebar-card__header,
+.bn-rail__head,
+.ec-foot {
+	border: 0 !important;
+}
+
+/* Edge-to-edge feed layout: small gutters, plain surfaces. */
+body #content.site-content,
+body .site-content {
+	padding-top: 12px !important;
+}
+
+#masthead .container.reign-nav-top-bar,
+#masthead .rg-hdr-v4-row-1 {
+	padding-left: 12px !important;
+	padding-right: 12px !important;
+}
+
+body.home .cc-annual-banner {
+	margin: 8px 12px 16px !important;
+}
+
+body.home .cc-home-row__head {
+	padding-left: 12px !important;
+	padding-right: 12px !important;
+}
+
+body.home .cc-home-scroller {
+	padding-left: 12px !important;
+	scroll-padding-left: 12px !important;
+}
+
+body.page-id-46575 #content > .container,
+body.tax-evnm_event_category:not(.term-cruise-ship) #content > .container,
+body.single-post #content > .container,
+body.blog #content > .container,
+body.archive.post-type-archive-post #content > .container {
+	max-width: none !important;
+	width: 100% !important;
+	padding-left: 12px !important;
+	padding-right: 12px !important;
+}
+
+body.single-post .content-wrapper,
+body.blog .content-wrapper,
+body.archive .content-wrapper,
+body.single-post article.wb-grid-view,
+body.single-post .entry-content {
+	max-width: none !important;
+	width: 100% !important;
+}
+
+body.single-post .content-wrapper,
+body.blog .content-wrapper,
+body.archive .content-wrapper {
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+body .evnm-page,
+body #evnm-main.evnm-fullwidth {
+	max-width: none !important;
+	width: 100% !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+body.single-post a.tag,
+body.single-post .reign-related-post .tag,
+body.single-post .reign-related-post a.tag {
+	border: 0 !important;
+	background: transparent !important;
+	padding: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+}
+
+.cc-activity-card a {
+	padding: 8px 4px !important;
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+}
+
+.single-listora_listing .listora-detail__features,
+.single-listora_listing .listora-detail__hours-card,
+.single-listora_listing .listora-detail__contact-card {
+	background: transparent !important;
+	border-radius: 0 !important;
+	padding: 0 !important;
+}
+
+.bn-app {
+	padding-left: 8px !important;
+	padding-right: 8px !important;
+}
+
+.bn-app__main {
+	padding: 12px !important;
+}
+
+.bn-explore-hero,
+.bn-guest-banner,
+.bn-sidebar-card,
+.bn-sidebar-widget {
+	background: transparent !important;
+	border-radius: 0 !important;
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+.bn-explore-hero,
+.bn-guest-banner {
+	padding-top: 8px !important;
+	padding-bottom: 12px !important;
+	margin-bottom: 12px !important;
+}
+
+@media (max-width: 700px) {
+	body.home .cc-annual-banner,
+	body.home .cc-home-row__head,
+	body.home .cc-home-scroller {
+		margin-left: 0;
+	}
+
+	body #content.site-content,
+	body .site-content {
+		padding-top: 8px !important;
+	}
+}
