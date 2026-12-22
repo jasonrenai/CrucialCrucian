@@ -270,11 +270,47 @@ function cc_home_block_markup() {
 	$blocks = array(
 		cc_home_container_block(
 			array(
-				'anchor'  => 'cc-home-events',
+				'anchor'  => 'cc-home-feature',
 				'htmlTag' => 'section',
+				'layout'  => array(
+					'type'        => 'flex',
+					'orientation' => 'horizontal',
+					'flexWrap'    => 'nowrap',
+				),
 			),
 			array(
-				cc_home_parsed_block( 'cc/annual-events' ),
+				cc_home_container_block(
+					array(
+						'anchor'  => 'cc-home-events',
+						'htmlTag' => 'section',
+					),
+					array(
+						cc_home_parsed_block( 'cc/annual-events' ),
+					)
+				),
+				cc_home_container_block(
+					array(
+						'anchor'  => 'cc-home-activity',
+						'htmlTag' => 'section',
+					),
+					array(
+						cc_home_container_block(
+							array(
+								'layout' => array(
+									'type'           => 'flex',
+									'orientation'    => 'horizontal',
+									'flexWrap'       => 'wrap',
+									'justifyContent' => 'space-between',
+								),
+							),
+							array(
+								cc_home_text_block( 'Activity', 'h2' ),
+								cc_home_button_block( 'View all', $home . '/activity/' ),
+							)
+						),
+						cc_home_parsed_block( 'cc/activity' ),
+					)
+				),
 			)
 		),
 	);
@@ -337,30 +373,6 @@ function cc_home_block_markup() {
 					),
 				)
 			),
-		)
-	);
-
-	$blocks[] = cc_home_container_block(
-		array(
-			'anchor'  => 'cc-home-activity',
-			'htmlTag' => 'section',
-		),
-		array(
-			cc_home_container_block(
-				array(
-					'layout' => array(
-						'type'           => 'flex',
-						'orientation'    => 'horizontal',
-						'flexWrap'       => 'wrap',
-						'justifyContent' => 'space-between',
-					),
-				),
-				array(
-					cc_home_text_block( 'Activity', 'h2' ),
-					cc_home_button_block( 'View all', $home . '/activity/' ),
-				)
-			),
-			cc_home_parsed_block( 'cc/activity' ),
 		)
 	);
 

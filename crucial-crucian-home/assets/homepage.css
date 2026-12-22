@@ -42,6 +42,7 @@ body.home .entry-content .wp-block-spectra-button {
 
 #cc-home-hero,
 #cc-home-explore,
+#cc-home-feature,
 #cc-home-events,
 #cc-home-activity,
 body.home [id^="cc-home-row-"] {
@@ -49,6 +50,59 @@ body.home [id^="cc-home-row-"] {
 	max-width: none;
 	margin-left: 0;
 	margin-right: 0;
+}
+
+body.home #cc-home-feature {
+	display: grid !important;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 20px;
+	align-items: stretch;
+	width: calc(100% - 80px);
+	margin: 20px 40px 28px;
+	box-sizing: border-box;
+}
+
+body.home #cc-home-feature > #cc-home-events,
+body.home #cc-home-feature > #cc-home-activity {
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	min-width: 0;
+}
+
+body.home #cc-home-feature .cc-annual-banner {
+	width: 100%;
+	height: 460px;
+	margin: 0;
+}
+
+body.home #cc-home-feature #cc-home-activity {
+	display: flex !important;
+	flex-direction: column;
+	height: 460px;
+	padding: 0;
+	overflow: hidden;
+}
+
+body.home #cc-home-feature #cc-home-activity > .wp-block-spectra-container,
+body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
+	padding-left: 0;
+	padding-right: 0;
+}
+
+body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+}
+
+body.home #cc-home-feature #cc-home-activity .cc-activity-card {
+	flex: 0 0 auto;
+	width: 100%;
 }
 
 body.home #cc-home-about,
@@ -252,6 +306,17 @@ body.home {
 		scroll-padding-left: 16px;
 	}
 
+	body.home #cc-home-feature {
+		grid-template-columns: 1fr;
+		width: calc(100% - 32px);
+		margin: 12px 16px 20px;
+	}
+
+	body.home #cc-home-feature .cc-annual-banner,
+	body.home #cc-home-feature #cc-home-activity {
+		height: auto;
+	}
+
 	body.home .cc-annual-banner {
 		width: calc(100% - 32px);
 		margin: 12px 16px 20px;
@@ -366,5 +431,33 @@ body.home .cc-annual-banner {
 	body.home .cc-annual-banner {
 		width: calc(100% - 32px);
 		margin: 12px 16px 20px;
+	}
+
+	body.home #cc-home-feature .cc-annual-banner {
+		width: 100%;
+		margin: 0;
+	}
+
+	body.home #cc-home-feature #cc-home-activity > .wp-block-spectra-container,
+	body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
+		padding-left: 0;
+		padding-right: 0;
+	}
+}
+
+@media (max-width: 900px) {
+	body.home #cc-home-feature {
+		grid-template-columns: 1fr;
+		width: calc(100% - 32px);
+		margin: 12px 16px 20px;
+	}
+
+	body.home #cc-home-feature .cc-annual-banner,
+	body.home #cc-home-feature #cc-home-activity {
+		height: auto;
+	}
+
+	body.home #cc-home-feature #cc-home-activity {
+		overflow: visible;
 	}
 }
