@@ -1718,6 +1718,13 @@ button.button,
 	border-radius: 6px !important;
 }
 
+/* Header category chips were pills. Keep the pill and tighten the end a little. */
+.wp-block-button__link.spectra-has-gap,
+.wp-element-button.spectra-has-gap,
+.wp-block-spectra-button.spectra-has-gap {
+	border-radius: 22px !important;
+}
+
 body.home #cc-home-explore .wp-block-spectra-button.spectra-has-gap {
 	border-radius: 16px !important;
 }
