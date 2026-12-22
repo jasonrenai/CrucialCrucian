@@ -64,17 +64,6 @@ class CC_Home {
 			array( 'cc-home', 'cc-home-fonts' ),
 			CC_HOME_VERSION
 		);
-		$textures = array(
-			'--cc-block-diamond' => plugins_url( 'assets/block-diamond.svg', CC_HOME_FILE ),
-			'--cc-block-star'    => plugins_url( 'assets/block-star.svg', CC_HOME_FILE ),
-			'--cc-block-square'  => plugins_url( 'assets/block-square.svg', CC_HOME_FILE ),
-		);
-		$css = ':root{';
-		foreach ( $textures as $var => $url ) {
-			$css .= $var . ':url("' . esc_url( $url ) . '");';
-		}
-		$css .= '}';
-		wp_add_inline_style( 'cc-home-page', $css );
 		self::enqueue_listing_card_assets();
 		wp_enqueue_script(
 			'cc-home-slider',

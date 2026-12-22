@@ -1,4 +1,4 @@
-/* Water-and-sand homepage. Textures stay quiet behind the bands. */
+/* Water-and-sand homepage. Block backgrounds stay editable. */
 body.home,
 body.home .site,
 body.home .site-content,
@@ -80,27 +80,10 @@ body.home #cc-home-activity .cc-home-activity-list {
 #cc-home-about,
 #cc-home-signup {
 	position: relative;
-	background-repeat: repeat;
-	background-size: 92px 92px;
 	border-radius: 28px;
 	padding: 48px 36px;
 	margin-top: 24px;
 	margin-bottom: 28px;
-}
-
-#cc-home-hero {
-	background-color: #f6ecdc;
-	background-image: linear-gradient(180deg, rgba(247, 241, 230, 0.72), rgba(243, 230, 208, 0.82)), var(--cc-block-diamond);
-}
-
-#cc-home-about {
-	background-color: #f3e6d0;
-	background-image: linear-gradient(180deg, rgba(247, 241, 230, 0.72), rgba(243, 230, 208, 0.82)), var(--cc-block-star);
-}
-
-#cc-home-signup {
-	background-color: #f7f1e6;
-	background-image: linear-gradient(180deg, rgba(247, 241, 230, 0.72), rgba(243, 230, 208, 0.82)), var(--cc-block-square);
 }
 
 #cc-home-hero h1 {
@@ -289,7 +272,6 @@ body.home {
 #cc-home-signup-business {
 	flex: 1 1 280px;
 	align-self: stretch;
-	background: rgba(255, 255, 255, 0.82);
 	border: 1px solid rgba(92, 74, 52, 0.16);
 	border-radius: 24px;
 	padding: 22px;
