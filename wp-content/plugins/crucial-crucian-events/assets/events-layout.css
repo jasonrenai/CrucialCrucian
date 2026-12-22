@@ -43,7 +43,7 @@ body.cc-events-split .cc-events-map__canvas {
 }
 
 body.cc-events-split .cc-events-browse__grid {
-	grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
 
 @media (max-width: 900px) {
@@ -59,7 +59,7 @@ body.cc-events-split .cc-events-browse__grid {
 	}
 
 	body.cc-events-split .cc-events-browse__grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+		grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 	}
 }
 
