@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crucial Crucian Events
  * Description: Events browse uses the same split map layout as the listing archives.
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: Crucial Crucian
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -14,10 +14,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CC_EVENTS_VERSION', '1.0.1' );
+define( 'CC_EVENTS_VERSION', '1.0.2' );
 define( 'CC_EVENTS_FILE', __FILE__ );
 define( 'CC_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CC_EVENTS_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * Single event pages are aligned to the Events page, so they must be excluded
+ * before any archive layout runs.
+ *
+ * @return bool
+ */
+function cc_events_is_single_event() {
+	if ( class_exists( '\Eventonomy\Frontend\EventPermalinks' ) && \Eventonomy\Frontend\EventPermalinks::is_virtual() ) {
+		return true;
+	}
+	$slug = get_query_var( 'evnm_event_slug' );
+	return ( is_string( $slug ) && '' !== $slug ) || (int) get_query_var( 'evnm_event_id' ) > 0;
+}
 
 /**
  * Events page and non-cruise event category archives.
@@ -25,6 +39,9 @@ define( 'CC_EVENTS_URL', plugin_dir_url( __FILE__ ) );
  * @return bool
  */
 function cc_events_is_map_view() {
+	if ( cc_events_is_single_event() ) {
+		return false;
+	}
 	if ( is_page( 46575 ) ) {
 		return true;
 	}
@@ -238,6 +255,24 @@ add_filter(
 	},
 	25
 );
+
+/**
+ * The child theme treats every Events-page request as the archive, including
+ * single events. Put the event back when that replacement has already run.
+ *
+ * @param string $content Page content.
+ * @return string
+ */
+function cc_events_restore_single_event( $content ) {
+	if ( ! cc_events_is_single_event() || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	if ( is_string( $content ) && false !== strpos( $content, 'evnm-single-event' ) ) {
+		return $content;
+	}
+	return do_blocks( '<!-- wp:eventonomy/single-event {"align":"wide"} /-->' );
+}
+add_filter( 'the_content', 'cc_events_restore_single_event', 40 );
 
 add_action(
 	'template_redirect',
