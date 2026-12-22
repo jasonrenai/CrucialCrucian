@@ -1,10 +1,10 @@
-/* Water-and-sand homepage. Block backgrounds stay editable. */
+/* Homepage page background. Block backgrounds stay editable. */
 body.home,
 body.home .site,
 body.home .site-content,
 body.home #content,
 body.home .content-wrapper {
-	background: linear-gradient(180deg, #f3e6d0, #f7f1e6 38%, #e6d3b4);
+	background: #f7f1e6;
 	color: #0c2428;
 }
 
