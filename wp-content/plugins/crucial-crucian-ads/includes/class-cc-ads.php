@@ -121,6 +121,8 @@ class CC_Ads {
 
 		add_action( 'wbam_advertiser_registered', array( $this, 'activate_advertiser' ), 20, 2 );
 		add_filter( 'the_content', array( $this, 'funnel_panel' ), 8 );
+		add_shortcode( 'cc_ad_packages', array( $this, 'packages_shortcode' ) );
+		add_filter( 'the_content', array( $this, 'advertise_packages' ), 12 );
 	}
 
 	/**
@@ -1098,7 +1100,7 @@ class CC_Ads {
 			return $content;
 		}
 
-		$packages = $this->package_lines();
+		$packages = $this->packages_html();
 		$start    = esc_url( add_query_arg( 'start', '1', get_permalink() ) );
 
 		ob_start();
@@ -1111,13 +1113,7 @@ class CC_Ads {
 				<li><?php esc_html_e( 'Buy a package from the wallet.', 'crucial-crucian-ads' ); ?></li>
 				<li><?php esc_html_e( 'Upload an image ad. It goes live after approval.', 'crucial-crucian-ads' ); ?></li>
 			</ol>
-			<?php if ( $packages ) : ?>
-				<ul class="cc-ads-funnel__prices">
-					<?php foreach ( $packages as $line ) : ?>
-						<li><?php echo esc_html( $line ); ?></li>
-					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
+			<?php echo $packages; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- packages_html() returns escaped markup. ?>
 			<p><a class="cc-ads-funnel__start" href="<?php echo esc_url( $start ); ?>"><?php esc_html_e( 'Start advertising', 'crucial-crucian-ads' ); ?></a></p>
 		</div>
 		<?php
@@ -1125,11 +1121,70 @@ class CC_Ads {
 	}
 
 	/**
-	 * Package lines from the live package list. Prices are not changed here.
+	 * Shortcode for the live package list.
 	 *
-	 * @return string[]
+	 * @return string
 	 */
-	private function package_lines() {
+	public function packages_shortcode() {
+		return $this->packages_html();
+	}
+
+	/**
+	 * Keep the Advertise page package list tied to the live packages.
+	 *
+	 * @param string $content Page content.
+	 * @return string
+	 */
+	public function advertise_packages( $content ) {
+		if ( ! is_page( 'advertise' ) || ! in_the_loop() || ! is_main_query() ) {
+			return $content;
+		}
+
+		$html = $this->packages_html();
+		if ( '' === $html || false !== strpos( $content, 'cc-ad-packages' ) ) {
+			return $content;
+		}
+
+		$replaced = preg_replace( '#<h2>\s*Packages\s*</h2>\s*<ul>.*?</ul>#is', '<h2>Packages</h2>' . $html, $content, 1, $count );
+		if ( $count && is_string( $replaced ) ) {
+			return $replaced;
+		}
+
+		return $content;
+	}
+
+	/**
+	 * Active packages as short stacks. Prices come from WB Ad Manager.
+	 *
+	 * @return string
+	 */
+	private function packages_html() {
+		$packages = $this->active_packages();
+		if ( ! $packages ) {
+			return '';
+		}
+
+		ob_start();
+		echo '<div class="cc-ad-packages">';
+		foreach ( $packages as $package ) {
+			$detail = $this->package_detail( $package );
+			echo '<div class="cc-ad-package">';
+			echo '<p class="cc-ad-package__price"><strong>' . esc_html( $package['name'] ) . '</strong> · ' . esc_html( $package['price'] ) . '</p>';
+			if ( '' !== $detail ) {
+				echo '<p class="cc-ad-package__detail">' . esc_html( $detail ) . '</p>';
+			}
+			echo '</div>';
+		}
+		echo '</div>';
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Facts for each active package.
+	 *
+	 * @return array<int,array{name:string,price:string,impressions:string,duration:string}>
+	 */
+	private function active_packages() {
 		if ( ! class_exists( '\WBAM_Pro\Modules\Packages\Package_Manager' ) ) {
 			return array();
 		}
@@ -1137,21 +1192,73 @@ class CC_Ads {
 		if ( ! method_exists( $manager, 'get_active_packages' ) ) {
 			return array();
 		}
-		$packages = $manager->get_active_packages();
-		$lines    = array();
-		foreach ( (array) $packages as $package ) {
+
+		$packages = array();
+		foreach ( (array) $manager->get_active_packages() as $package ) {
 			if ( ! is_object( $package ) ) {
 				continue;
 			}
-			$name = isset( $package->name ) ? (string) $package->name : '';
-			if ( isset( $package->pricing_model ) && 'cpc' === $package->pricing_model ) {
-				$lines[] = sprintf( '%s: $%s per click', $name, number_format( (float) $package->price_per_unit, 2 ) );
+			$name = isset( $package->name ) ? trim( (string) $package->name ) : '';
+			if ( '' === $name ) {
 				continue;
 			}
-			$price = isset( $package->price ) ? (float) $package->price : 0;
-			$lines[] = sprintf( '%s: $%s', $name, number_format( $price, 0 ) );
+
+			$cpc   = isset( $package->pricing_model ) && 'cpc' === $package->pricing_model;
+			$price = $cpc
+				? $this->format_money( isset( $package->price_per_unit ) ? $package->price_per_unit : 0 ) . ' per click'
+				: $this->format_money( isset( $package->price ) ? $package->price : 0 );
+
+			$impressions = '';
+			if ( ! $cpc && isset( $package->impressions_limit ) && (int) $package->impressions_limit > 0 ) {
+				$impressions = number_format_i18n( (int) $package->impressions_limit ) . ' impressions';
+			}
+
+			$duration = '';
+			if ( isset( $package->duration_days ) && (int) $package->duration_days > 0 ) {
+				$days     = (int) $package->duration_days;
+				$duration = sprintf( _n( '%d day', '%d days', $days, 'crucial-crucian-ads' ), $days );
+			}
+
+			$packages[] = array(
+				'name'        => $name,
+				'price'       => $price,
+				'impressions' => $impressions,
+				'duration'    => $duration,
+			);
 		}
-		return $lines;
+
+		return $packages;
+	}
+
+	/**
+	 * Second line of a package stack.
+	 *
+	 * @param array{impressions:string,duration:string} $package Package facts.
+	 * @return string
+	 */
+	private function package_detail( $package ) {
+		$bits = array();
+		if ( '' !== $package['impressions'] ) {
+			$bits[] = $package['impressions'];
+		}
+		if ( '' !== $package['duration'] ) {
+			$bits[] = $package['duration'];
+		}
+		return implode( ' · ', $bits );
+	}
+
+	/**
+	 * Format a package amount. Whole dollars stay whole.
+	 *
+	 * @param mixed $amount Price or per-click rate.
+	 * @return string
+	 */
+	private function format_money( $amount ) {
+		$amount = (float) $amount;
+		if ( abs( $amount - round( $amount ) ) < 0.001 ) {
+			return '$' . number_format_i18n( $amount, 0 );
+		}
+		return '$' . number_format_i18n( $amount, 2 );
 	}
 
 	/**
