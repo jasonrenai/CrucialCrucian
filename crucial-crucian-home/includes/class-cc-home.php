@@ -20,6 +20,54 @@ class CC_Home {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'replace_shortcode' ), 99 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 160 );
+		add_filter( 'query_vars', array( __CLASS__, 'picture_query_var' ) );
+		add_filter( 'spectra_pro_loop_builder_query_args', array( __CLASS__, 'require_listing_picture' ), 10, 2 );
+		add_filter( 'posts_where', array( __CLASS__, 'require_listing_picture_sql' ), 10, 2 );
+	}
+
+	/**
+	 * Let listing loops carry the photo requirement on the query.
+	 *
+	 * @param array<int, string> $vars Public query vars.
+	 * @return array<int, string>
+	 */
+	public static function picture_query_var( $vars ) {
+		$vars[] = 'cc_require_picture';
+		return $vars;
+	}
+
+	/**
+	 * Homepage listing loops show only listings that have a real image.
+	 *
+	 * @param array<string, mixed> $query_args Loop query arguments.
+	 * @param \WP_Block            $block      Loop block.
+	 * @return array<string, mixed>
+	 */
+	public static function require_listing_picture( $query_args, $block ) {
+		unset( $block );
+		$post_type = isset( $query_args['post_type'] ) ? $query_args['post_type'] : '';
+		$is_listing = 'listora_listing' === $post_type || ( is_array( $post_type ) && in_array( 'listora_listing', $post_type, true ) );
+		if ( ! $is_listing ) {
+			return $query_args;
+		}
+		$query_args['cc_require_picture'] = true;
+		return $query_args;
+	}
+
+	/**
+	 * Keep listing loop results to posts with a renderable featured image.
+	 *
+	 * @param string    $where SQL WHERE.
+	 * @param \WP_Query $query Query.
+	 * @return string
+	 */
+	public static function require_listing_picture_sql( $where, $query ) {
+		if ( ! $query instanceof \WP_Query || ! $query->get( 'cc_require_picture' ) ) {
+			return $where;
+		}
+		global $wpdb;
+		$where .= " AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} att ON att.ID = CAST(pm.meta_value AS UNSIGNED) WHERE pm.post_id = {$wpdb->posts}.ID AND pm.meta_key = '_thumbnail_id' AND att.post_type = 'attachment' AND att.post_mime_type LIKE 'image/%' )";
+		return $where;
 	}
 
 	/**
