@@ -287,11 +287,18 @@ body.home {
 }
 
 @media (max-width: 700px) {
-	body.home #cc-home-about,
-	body.home #cc-home-signup {
+	body.home #cc-home-about {
 		width: calc(100% - 32px);
 		margin-left: 16px;
 		margin-right: 16px;
+	}
+
+	body.home #cc-home-signup {
+		width: 100%;
+		max-width: none;
+		margin-left: 0;
+		margin-right: 0;
+		border-radius: 0;
 	}
 
 	body.home [id^="cc-home-row-"] > .wp-block-spectra-container,
@@ -412,6 +419,14 @@ body.home .cc-annual-banner {
 	#cc-home-signup {
 		padding: 28px 18px;
 		border-radius: 22px;
+	}
+
+	body.home #cc-home-signup {
+		width: 100%;
+		max-width: none;
+		margin-left: 0;
+		margin-right: 0;
+		border-radius: 0;
 	}
 
 	.cc-home-search {

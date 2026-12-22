@@ -231,6 +231,23 @@ function cc_home_register_block() {
 			'variationSelected' => true,
 			'showLabels'        => true,
 			'showIcons'         => false,
+			'overallAlignment'  => 'left',
+			'layout'            => array(
+				'type'           => 'flex',
+				'orientation'    => 'vertical',
+				'flexWrap'       => 'nowrap',
+				'justifyContent' => 'stretch',
+			),
+			'style'             => array(
+				'spacing' => array(
+					'padding' => array(
+						'top'    => '0',
+						'right'  => '0',
+						'bottom' => '0',
+						'left'   => '0',
+					),
+				),
+			),
 		),
 		array(
 			cc_home_register_field( 'spectra-pro/register-first-name', 'first_name', 'First name' ),
@@ -334,23 +351,58 @@ function cc_home_block_markup() {
 	$blocks[] = cc_home_container_block(
 		array(
 			'anchor'  => 'cc-home-signup',
+			'align'   => 'full',
+			'width'   => '100%',
 			'htmlTag' => 'section',
+			'layout'  => array(
+				'type'             => 'flex',
+				'orientation'      => 'vertical',
+				'flexWrap'         => 'nowrap',
+				'justifyContent'   => 'stretch',
+				'verticalAlignment'=> 'stretch',
+			),
 		),
 		array(
 			cc_home_text_block( 'Sign up', 'p' ),
 			cc_home_text_block( 'Keep a place, or put yours on the map.', 'h2' ),
 			cc_home_container_block(
 				array(
+					'width'  => '100%',
 					'layout' => array(
-						'type'        => 'flex',
-						'orientation' => 'horizontal',
-						'flexWrap'    => 'wrap',
+						'type'              => 'flex',
+						'orientation'       => 'horizontal',
+						'flexWrap'          => 'wrap',
+						'justifyContent'    => 'stretch',
+						'verticalAlignment' => 'stretch',
+					),
+					'style'  => array(
+						'spacing' => array(
+							'padding' => array(
+								'top'    => '0',
+								'right'  => '0',
+								'bottom' => '0',
+								'left'   => '0',
+							),
+						),
 					),
 				),
 				array(
 					cc_home_container_block(
 						array(
 							'anchor' => 'cc-home-signup-visitor',
+							'layout' => array(
+								'type'             => 'flex',
+								'orientation'      => 'vertical',
+								'flexWrap'         => 'nowrap',
+								'justifyContent'   => 'stretch',
+								'verticalAlignment'=> 'stretch',
+							),
+							'style'  => array(
+								'layout' => array(
+									'selfStretch' => 'fill',
+									'flexSize'    => null,
+								),
+							),
 						),
 						array(
 							cc_home_text_block( 'Visitors', 'p' ),
@@ -362,6 +414,19 @@ function cc_home_block_markup() {
 					cc_home_container_block(
 						array(
 							'anchor' => 'cc-home-signup-business',
+							'layout' => array(
+								'type'             => 'flex',
+								'orientation'      => 'vertical',
+								'flexWrap'         => 'nowrap',
+								'justifyContent'   => 'stretch',
+								'verticalAlignment'=> 'stretch',
+							),
+							'style'  => array(
+								'layout' => array(
+									'selfStretch' => 'fill',
+									'flexSize'    => null,
+								),
+							),
 						),
 						array(
 							cc_home_text_block( 'Businesses', 'p' ),
