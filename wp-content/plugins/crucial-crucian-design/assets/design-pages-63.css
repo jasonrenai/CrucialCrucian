@@ -3246,6 +3246,8 @@ body,
 	--bb-primary-color: #1A7A86;
 	--bn-accent: #1A7A86;
 	--bn-accent-hover: #156872;
+	--bn-accent-solid: #1A7A86;
+	--bn-accent-fg: #ffffff;
 }
 
 body .entry-content a:not(.button):not(.wp-block-button__link):not(.listora-btn):not(.listora-btn--primary):not(.btn-login):not(.btn-register),
@@ -3406,5 +3408,13 @@ body .listora-search__filter-count {
 
 body .listora-search__filter-count {
 	background: #1A7A86 !important;
+	color: #fff !important;
+}
+
+body .bn-app .bn-btn[data-variant="primary"],
+body .bn-app .bn-btn[data-variant="primary"]:not(.bn-member-row .bn-follow-btn) {
+	background: #1A7A86 !important;
+	background-color: #1A7A86 !important;
+	border-color: #1A7A86 !important;
 	color: #fff !important;
 }
