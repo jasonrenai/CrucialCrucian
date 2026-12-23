@@ -126,12 +126,12 @@ class CC_Listing_Page {
 		wp_add_inline_script(
 			'cc-listing-page',
 			'document.addEventListener("click",function(e){var btn=e.target.closest("[data-cc-listing-scroll]");if(!btn)return;var row=btn.closest(".cc-home-row");var scroller=row&&row.querySelector(".cc-home-scroller");if(!scroller)return;var dir=btn.getAttribute("data-cc-listing-scroll")==="next"?1:-1;scroller.scrollBy({left:dir*Math.max(240,scroller.clientWidth*0.8),behavior:"smooth"});});'
-			. 'function ccAlignListingScrollers(){var view=document.documentElement.clientWidth;document.querySelectorAll(".cc-listing-rows .cc-home-row").forEach(function(row){var head=row.querySelector(".cc-home-row__head");var scroller=row.querySelector(".cc-home-scroller");if(!head||!scroller)return;var left=Math.max(0,Math.round(head.getBoundingClientRect().left));scroller.style.setProperty("width",view+"px","important");scroller.style.setProperty("max-width",view+"px","important");scroller.style.setProperty("margin-left",(-left)+"px","important");scroller.style.setProperty("padding-left",left+"px","important");scroller.style.setProperty("scroll-padding-left",left+"px","important");});}'
-			. 'function ccPlaceListingRows(){var rows=document.querySelector(".cc-listing-rows");if(!rows)return;var related=document.querySelector(".cc-related-rows");if(related&&related.parentNode){related.parentNode.insertBefore(rows,related.nextSibling);}else{var main=document.querySelector(".listora-detail__main")||document.querySelector(".listora-page--single");if(main){var map=main.querySelector(".listora-detail__map-card");if(map){main.insertBefore(rows,map);}else{main.appendChild(rows);}}}ccAlignListingScrollers();}'
+			. 'function ccAlignListingScrollers(){document.querySelectorAll(".cc-listing-rows .cc-home-row").forEach(function(row){var head=row.querySelector(".cc-home-row__head");var scroller=row.querySelector(".cc-home-scroller");if(!head||!scroller)return;var main=row.closest(".listora-detail__main");var box=main||document.documentElement;var left=Math.max(0,Math.round(head.getBoundingClientRect().left-(main?main.getBoundingClientRect().left:0)));var width=Math.round(box.getBoundingClientRect?box.getBoundingClientRect().width:document.documentElement.clientWidth);scroller.style.setProperty("width",width+"px","important");scroller.style.setProperty("max-width",width+"px","important");scroller.style.setProperty("margin-left",(-left)+"px","important");scroller.style.setProperty("padding-left",left+"px","important");scroller.style.setProperty("scroll-padding-left",left+"px","important");});}'
+			. 'function ccPlaceListingRows(){var rows=document.querySelector(".cc-listing-rows");if(!rows)return;var main=document.querySelector(".listora-detail__main");if(main){var map=main.querySelector(".listora-detail__map-card");if(map){main.insertBefore(rows,map);}else{main.appendChild(rows);}}ccAlignListingScrollers();}'
 			. 'document.addEventListener("DOMContentLoaded",ccPlaceListingRows);window.addEventListener("resize",ccAlignListingScrollers);window.addEventListener("load",ccPlaceListingRows);'
 			. 'function ccShareListing(btn){var url=window.location.href;var title=document.title;var done=function(){var status=document.querySelector(".cc-listing-share-status");if(status){status.textContent="Link copied";}};if(navigator.share){navigator.share({title:title,url:url}).catch(function(){});return;}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(function(){window.prompt("Copy this listing link",url);});return;}window.prompt("Copy this listing link",url);}'
 			. 'document.addEventListener("click",function(e){var btn=e.target.closest("[data-cc-listing-share]");if(!btn)return;e.preventDefault();ccShareListing(btn);});'
-			. 'function ccPlaceListingClaim(){var card=document.querySelector(".cc-listing-claim-card");var main=document.querySelector(".listora-detail__main");if(card&&main&&card.parentNode!==main){main.insertBefore(card,main.firstChild);}}'
+			. 'function ccPlaceListingClaim(){var card=document.querySelector(".cc-listing-claim-card");var sidebar=document.querySelector(".listora-detail__sidebar");if(card&&sidebar){sidebar.insertBefore(card,sidebar.firstChild);}}'
 			. 'document.addEventListener("click",function(e){var btn=e.target.closest(".cc-listing-claim");if(!btn)return;var native=document.querySelector("[data-wp-on--click=\\"actions.showClaimModal\\"]");if(native&&native!==btn){native.click();}});'
 			. 'document.addEventListener("DOMContentLoaded",ccPlaceListingClaim);window.addEventListener("load",ccPlaceListingClaim);'
 		);
@@ -396,12 +396,16 @@ class CC_Listing_Page {
 				if ( '' === $url ) {
 					continue;
 				}
+				$image = self::event_image( $event );
+				if ( '' === $image ) {
+					continue;
+				}
 				$cards[] = array(
 					'title'  => isset( $event['title'] ) ? (string) $event['title'] : '',
 					'url'    => $url,
 					'kicker' => __( 'Event', 'crucial-crucian-listing' ),
 					'meta'   => isset( $event['when_label'] ) ? (string) $event['when_label'] : '',
-					'image'  => self::event_image( $event ),
+					'image'  => $image,
 				);
 				if ( count( $cards ) >= 12 ) {
 					break;
@@ -422,16 +426,17 @@ class CC_Listing_Page {
 	 * @return string
 	 */
 	private static function event_image( $event ) {
-		if ( empty( $event['image'] ) ) {
+		$image = '';
+		if ( ! empty( $event['image'] ) && is_string( $event['image'] ) ) {
+			$image = $event['image'];
+		} elseif ( ! empty( $event['image'] ) && is_array( $event['image'] ) && ! empty( $event['image']['url'] ) ) {
+			$image = (string) $event['image']['url'];
+		}
+		$image = trim( $image );
+		if ( '' === $image || false !== stripos( $image, 'placeholder' ) ) {
 			return '';
 		}
-		if ( is_string( $event['image'] ) ) {
-			return $event['image'];
-		}
-		if ( is_array( $event['image'] ) && ! empty( $event['image']['url'] ) ) {
-			return (string) $event['image']['url'];
-		}
-		return '';
+		return $image;
 	}
 
 	/**
