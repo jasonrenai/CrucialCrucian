@@ -49,6 +49,7 @@ class CC_Listing_Page {
 		}
 		$html = self::replace_social_icons( $html );
 		$html = self::ensure_share_controls( $html );
+		$html = self::group_port_ship_calls( $html );
 		if ( false !== strpos( $html, 'listora-detail__tags' ) || false !== strpos( $html, 'listora-detail__features' ) ) {
 			return $html;
 		}
@@ -115,6 +116,12 @@ class CC_Listing_Page {
 			. '.listora-detail__social-link .cc-social-icon{flex:0 0 auto;color:#153045}'
 			. '.cc-listing-claim-card{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}'
 			. '.cc-listing-claim-card p{margin:0;color:#404855;font-weight:400}'
+			. '.port-ship-calls__month{margin:22px 0 0}'
+			. '.port-ship-calls__month h3{margin:0 0 10px;font-size:20px;line-height:1.25}'
+			. '.port-ship-calls__day{margin:0 0 14px}'
+			. '.port-ship-calls__day h4{margin:0 0 4px;font-size:15px;line-height:1.3;font-weight:600}'
+			. '.port-ship-calls__day ul{margin:0;padding-left:1.15em}'
+			. '.port-ship-calls__day li{margin:0 0 4px}'
 			. '.cc-listing-share-status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}'
 			. '.single-listora_listing .listora-detail__mobile-bar .cc-listing-share{flex:1}';
 		wp_register_style( 'cc-listing-page', false, array(), CC_LISTING_VERSION );
@@ -185,10 +192,91 @@ class CC_Listing_Page {
 			echo '<p>' . esc_html__( 'The owner of this listing has been verified.', 'crucial-crucian-listing' ) . '</p>';
 		} else {
 			echo '<strong>' . esc_html__( 'Is this your business?', 'crucial-crucian-listing' ) . '</strong>';
-			echo '<p>' . esc_html__( 'Claim this listing to manage the contact details and show visitors that ownership is verified.', 'crucial-crucian-listing' ) . '</p>';
 			echo '<button type="button" class="listora-btn listora-btn--secondary cc-listing-claim">' . esc_html__( 'Claim this listing', 'crucial-crucian-listing' ) . '</button>';
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Group port ship calls by month and date, and drop clock times.
+	 *
+	 * @param string $html Page HTML.
+	 * @return string
+	 */
+	public static function group_port_ship_calls( $html ) {
+		if ( ! is_string( $html ) || false === strpos( $html, 'class="port-ship-calls"' ) ) {
+			return $html;
+		}
+		if ( false !== strpos( $html, 'port-ship-calls__day' ) ) {
+			return $html;
+		}
+		$grouped = preg_replace_callback(
+			'/<section class="port-ship-calls">(.*?)<\/section>/s',
+			array( __CLASS__, 'grouped_port_ship_calls_section' ),
+			$html,
+			1
+		);
+		return is_string( $grouped ) ? $grouped : $html;
+	}
+
+	/**
+	 * Rebuild one ship-call section as month and date groups.
+	 *
+	 * @param array<int, string> $match Section match.
+	 * @return string
+	 */
+	public static function grouped_port_ship_calls_section( $match ) {
+		$inner = isset( $match[1] ) ? (string) $match[1] : '';
+		if ( ! preg_match_all( '/<li>\s*<a href="([^"]+)">([^<]+)<\/a>\s*<\/li>/', $inner, $rows, PREG_SET_ORDER ) ) {
+			return $match[0];
+		}
+
+		$months = array();
+		foreach ( $rows as $row ) {
+			$label = html_entity_decode( wp_strip_all_tags( $row[2] ), ENT_QUOTES, 'UTF-8' );
+			if ( ! preg_match( '/^(\d{1,2} [A-Za-z]{3} \d{4}),\s+.+?\s+·\s+(.+)$/u', $label, $parts ) ) {
+				return $match[0];
+			}
+			$date  = $parts[1];
+			$stamp = DateTimeImmutable::createFromFormat( '!d M Y', $date );
+			if ( ! $stamp ) {
+				return $match[0];
+			}
+			$month = $stamp->format( 'F Y' );
+			if ( ! isset( $months[ $month ] ) ) {
+				$months[ $month ] = array();
+			}
+			if ( ! isset( $months[ $month ][ $date ] ) ) {
+				$months[ $month ][ $date ] = array();
+			}
+			$months[ $month ][ $date ][] = array(
+				'url'  => $row[1],
+				'name' => trim( $parts[2] ),
+			);
+		}
+
+		$intro = preg_replace( '/\s*Times are Atlantic\./', '', $inner );
+		$head  = '';
+		if ( is_string( $intro ) && preg_match( '/^(.*?)(<ul>)/s', $intro, $head_match ) ) {
+			$head = $head_match[1];
+		} else {
+			$head = '<h2>' . esc_html__( 'Ship calls', 'crucial-crucian-listing' ) . '</h2>';
+		}
+
+		$html = '<section class="port-ship-calls">' . $head . '<div class="port-ship-calls__groups">';
+		foreach ( $months as $month => $days ) {
+			$html .= '<section class="port-ship-calls__month"><h3>' . esc_html( $month ) . '</h3>';
+			foreach ( $days as $date => $calls ) {
+				$html .= '<div class="port-ship-calls__day"><h4>' . esc_html( $date ) . '</h4><ul>';
+				foreach ( $calls as $call ) {
+					$html .= '<li><a href="' . esc_url( $call['url'] ) . '">' . esc_html( $call['name'] ) . '</a></li>';
+				}
+				$html .= '</ul></div>';
+			}
+			$html .= '</section>';
+		}
+		$html .= '</div></section>';
+		return $html;
 	}
 
 	/**
