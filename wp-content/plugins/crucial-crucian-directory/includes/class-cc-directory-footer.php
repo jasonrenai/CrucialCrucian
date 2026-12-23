@@ -218,7 +218,7 @@ class CC_Directory_Footer {
 				'title' => __( 'Discover', 'crucial-crucian-directory' ),
 				'links' => array(
 					array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
-					array( 'name' => __( 'Market', 'crucial-crucian-directory' ), 'url' => home_url( '/market/' ) ),
+					array( 'name' => __( 'Market', 'crucial-crucian-directory' ), 'url' => self::marketplace_url() ),
 					array( 'name' => __( 'Events', 'crucial-crucian-directory' ), 'url' => home_url( '/events/' ) ),
 					array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => self::articles_url() ),
 					array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
@@ -247,6 +247,27 @@ class CC_Directory_Footer {
 		);
 
 		return $columns;
+	}
+
+	/**
+	 * Marketplace archive URL. The shop page slug is marketplace, not market.
+	 *
+	 * @return string
+	 */
+	private static function marketplace_url() {
+		if ( function_exists( 'wc_get_page_permalink' ) ) {
+			$url = wc_get_page_permalink( 'shop' );
+			if ( is_string( $url ) && $url ) {
+				return $url;
+			}
+		}
+
+		$url = self::page_url( 'marketplace' );
+		if ( $url ) {
+			return $url;
+		}
+
+		return home_url( '/marketplace/' );
 	}
 
 	/**
