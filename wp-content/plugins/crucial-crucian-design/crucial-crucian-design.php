@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Design
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Quiet chrome, picture-forward cards, and content-first layouts for the public site.
- * Version:     1.0.92
+ * Version:     1.0.93
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-design
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_DESIGN_VERSION', '1.0.92' );
+define( 'CC_DESIGN_VERSION', '1.0.93' );
 define( 'CC_DESIGN_FILE', __FILE__ );
 define( 'CC_DESIGN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -31,7 +31,7 @@ function cc_design_enqueue() {
 
 	wp_enqueue_style(
 		'cc-design',
-		CC_DESIGN_URL . 'assets/design-pages-55.css',
+		CC_DESIGN_URL . 'assets/design-pages-56.css',
 		array(),
 		CC_DESIGN_VERSION
 	);
@@ -45,146 +45,6 @@ function cc_design_enqueue() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'cc_design_enqueue', 200 );
-
-/**
- * Enqueue Spectra Pro assets used by the pre-footer wave row.
- *
- * @return void
- */
-function cc_design_enqueue_wave_blocks() {
-	if ( is_admin() || ! class_exists( 'WP_Block_Type_Registry' ) ) {
-		return;
-	}
-
-	$registry = WP_Block_Type_Registry::get_instance();
-	foreach ( array( 'spectra/container', 'spectra-pro/svg-animators', 'spectra-pro/svg-animator' ) as $name ) {
-		$type = $registry->get_registered( $name );
-		if ( ! $type ) {
-			continue;
-		}
-		foreach ( (array) $type->style_handles as $handle ) {
-			wp_enqueue_style( $handle );
-		}
-		foreach ( (array) $type->view_script_handles as $handle ) {
-			wp_enqueue_script( $handle );
-		}
-		if ( ! empty( $type->view_script_module_ids ) ) {
-			foreach ( (array) $type->view_script_module_ids as $module_id ) {
-				wp_enqueue_script_module( $module_id );
-			}
-		}
-	}
-}
-add_action( 'wp_enqueue_scripts', 'cc_design_enqueue_wave_blocks', 210 );
-
-/**
- * One Spectra Pro SVG animator wave.
- *
- * @param string $color Wave fill.
- * @param string $path  SVG path data.
- * @param int    $delay Animation delay in milliseconds.
- * @return array<string, mixed>
- */
-function cc_design_wave_block( $color, $path, $delay ) {
-	$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 160" preserveAspectRatio="none"><path fill="' . esc_attr( $color ) . '" d="' . esc_attr( $path ) . '"></path></svg>';
-
-	return array(
-		'blockName'    => 'spectra-pro/svg-animator',
-		'attrs'        => array(
-			'svgIcon'            => $svg,
-			'fillColor'          => $color,
-			'fillBehavior'       => 'always',
-			'animationType'      => 'fade',
-			'animationTrigger'   => 'viewport',
-			'animationDuration'  => 1400,
-			'animationDelay'     => $delay,
-			'size'               => '100%',
-			'accessibilityMode'  => '',
-		),
-		'innerBlocks'  => array(),
-		'innerHTML'    => '',
-		'innerContent' => array(),
-	);
-}
-
-/**
- * Pre-footer wave row built from Spectra and Spectra Pro blocks.
- *
- * @return string
- */
-function cc_design_prefooter_markup() {
-	$waves = array(
-		array( '#C5E4DE', 'M0,78 C180,28 360,118 540,70 C720,22 900,112 1080,64 C1260,16 1350,86 1440,52 L1440,160 L0,160 Z', 0 ),
-		array( '#7FBFB4', 'M0,86 C200,42 380,124 580,78 C780,32 960,118 1140,74 C1280,42 1360,96 1440,68 L1440,160 L0,160 Z', 80 ),
-		array( '#3AA3A4', 'M0,92 C160,54 340,128 540,86 C740,44 920,126 1120,82 C1280,50 1360,104 1440,78 L1440,160 L0,160 Z', 160 ),
-		array( '#1A7A86', 'M0,98 C190,64 370,132 560,94 C750,56 940,130 1130,90 C1290,62 1370,110 1440,86 L1440,160 L0,160 Z', 240 ),
-		array( '#0D4D58', 'M0,106 C210,76 390,136 580,104 C770,72 950,134 1140,100 C1300,76 1380,116 1440,96 L1440,160 L0,160 Z', 320 ),
-		array( '#06262C', 'M0,114 C180,92 400,140 600,112 C800,84 980,138 1160,110 C1310,90 1380,122 1440,106 L1440,160 L0,160 Z', 400 ),
-		array( '#03161A', 'M0,124 C220,108 420,142 640,122 C860,102 1040,140 1220,120 C1340,108 1400,128 1440,118 L1440,160 L0,160 Z', 480 ),
-	);
-
-	$inner = array();
-	foreach ( $waves as $index => $wave ) {
-		$inner[] = cc_design_wave_block( $wave[0], $wave[1], $wave[2] );
-	}
-
-	$blocks = array(
-		array(
-			'blockName'    => 'spectra/container',
-			'attrs'        => array(
-				'anchor'             => 'cc-prefooter',
-				'align'              => 'full',
-				'variationSelected'  => true,
-				'backgroundColor'    => '#ffffff',
-				'layout'             => array(
-					'type'        => 'flex',
-					'orientation' => 'vertical',
-					'flexWrap'    => 'nowrap',
-				),
-			),
-			'innerBlocks'  => array(
-				array(
-					'blockName'    => 'spectra-pro/svg-animators',
-					'attrs'        => array(
-						'align'  => 'full',
-						'layout' => array(
-							'type'               => 'flex',
-							'flexWrap'           => 'nowrap',
-							'justifyContent'     => 'center',
-							'verticalAlignment'  => 'bottom',
-						),
-					),
-					'innerBlocks'  => $inner,
-					'innerHTML'    => '',
-					'innerContent' => array_fill( 0, count( $inner ), null ),
-				),
-			),
-			'innerHTML'    => '',
-			'innerContent' => array( null ),
-		),
-	);
-
-	$html = '';
-	foreach ( $blocks as $block ) {
-		$html .= render_block( $block );
-	}
-
-	return $html;
-}
-
-/**
- * Print the Spectra Pro wave row before the site footer.
- *
- * @return void
- */
-function cc_design_render_prefooter() {
-	if ( is_admin() ) {
-		return;
-	}
-
-	echo cc_design_prefooter_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-}
-add_action( 'wp_footer', 'cc_design_render_prefooter', 0 );
 
 /**
  * Current request path without leading or trailing slashes.
