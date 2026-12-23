@@ -48,16 +48,13 @@
 				sidebar.insertBefore(claim, sidebar.firstChild);
 			}
 		}
-		var content = document.querySelector('.listora-detail__content');
 		var related = document.querySelector('.cc-related-rows');
 		var listingRows = document.querySelector('.cc-listing-rows');
-		if (content) {
-			if (related) {
-				content.appendChild(related);
-			}
-			if (listingRows) {
-				content.appendChild(listingRows);
-			}
+		if (related) {
+			main.appendChild(related);
+		}
+		if (listingRows) {
+			main.appendChild(listingRows);
 		}
 		if (map) {
 			main.appendChild(map);
