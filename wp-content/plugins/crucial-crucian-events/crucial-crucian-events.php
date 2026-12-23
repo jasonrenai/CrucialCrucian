@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crucial Crucian Events
  * Description: Events browse uses the same split map layout as the listing archives.
- * Version: 1.0.4
+ * Version: 1.0.5
  * Author: Crucial Crucian
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CC_EVENTS_VERSION', '1.0.4' );
+define( 'CC_EVENTS_VERSION', '1.0.5' );
 define( 'CC_EVENTS_FILE', __FILE__ );
 define( 'CC_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CC_EVENTS_URL', plugin_dir_url( __FILE__ ) );
@@ -94,6 +94,159 @@ function cc_events_place_label( $venue, $city ) {
 }
 
 /**
+ * Image URL stored on an Eventonomy event, when it is a real picture.
+ *
+ * Event cards fall back to the Listora placeholder when settings.image is empty.
+ * Feeds keep only events whose stored image is a real photo.
+ *
+ * @param mixed $event Event row, REST item, or settings payload.
+ * @return string
+ */
+function cc_events_picture_url( $event ) {
+	$image = '';
+	if ( is_object( $event ) ) {
+		if ( ! empty( $event->image ) && is_string( $event->image ) ) {
+			$image = $event->image;
+		} elseif ( isset( $event->settings ) ) {
+			$image = cc_events_picture_url( $event->settings );
+		}
+	} elseif ( is_array( $event ) ) {
+		if ( ! empty( $event['image'] ) && is_string( $event['image'] ) ) {
+			$image = $event['image'];
+		} elseif ( ! empty( $event['image'] ) && is_array( $event['image'] ) && ! empty( $event['image']['url'] ) ) {
+			$image = (string) $event['image']['url'];
+		} elseif ( ! empty( $event['settings'] ) ) {
+			$image = cc_events_picture_url( $event['settings'] );
+		}
+	} elseif ( is_string( $event ) ) {
+		$decoded = json_decode( $event, true );
+		if ( is_array( $decoded ) ) {
+			$image = cc_events_picture_url( $decoded );
+		} elseif ( preg_match( '#^https?://#i', $event ) ) {
+			$image = $event;
+		}
+	}
+	$image = trim( (string) $image );
+	if ( '' === $image || false !== stripos( $image, 'placeholder' ) ) {
+		return '';
+	}
+	return $image;
+}
+
+/**
+ * Whether an event has a real picture the cards can show.
+ *
+ * @param mixed $event Event row or REST item.
+ * @return bool
+ */
+function cc_events_has_picture( $event ) {
+	return '' !== cc_events_picture_url( $event );
+}
+
+/**
+ * Keep pictured events, preserving order.
+ *
+ * @param array<int, mixed> $events Event rows.
+ * @param int               $limit  Maximum rows to keep. 0 keeps all.
+ * @return array<int, mixed>
+ */
+function cc_events_pictured_only( $events, $limit = 0 ) {
+	$kept = array();
+	foreach ( (array) $events as $event ) {
+		if ( ! cc_events_has_picture( $event ) ) {
+			continue;
+		}
+		$kept[] = $event;
+		if ( $limit > 0 && count( $kept ) >= $limit ) {
+			break;
+		}
+	}
+	return $kept;
+}
+
+/**
+ * Rebuild the public events grid from pictured upcoming events.
+ *
+ * @param string $html Browse markup.
+ * @return string
+ */
+function cc_events_require_browse_pictures( $html ) {
+	if ( ! is_string( $html ) || false === strpos( $html, 'cc-events-browse' ) ) {
+		return $html;
+	}
+	if ( ! function_exists( 'cc_non_cruise_events' ) || ! function_exists( 'cc_events_grid_html' ) ) {
+		return cc_events_strip_unpictured_cards( $html );
+	}
+
+	$search   = isset( $_GET['evnm_search'] ) ? sanitize_text_field( wp_unslash( $_GET['evnm_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$category = '';
+	if ( is_tax( 'evnm_event_category' ) ) {
+		$term = get_queried_object();
+		if ( $term && ! empty( $term->slug ) ) {
+			$category = (string) $term->slug;
+		}
+	}
+	$events = cc_events_pictured_only( cc_non_cruise_events( 200, $search, $category ), 48 );
+	$grid   = cc_events_grid_html( $events );
+	$start  = strpos( $html, 'class="cc-events-browse' );
+	if ( false === $start ) {
+		return $html;
+	}
+	$open = strrpos( substr( $html, 0, $start ), '<div' );
+	if ( false === $open ) {
+		return $html;
+	}
+	$depth  = 0;
+	$length = strlen( $html );
+	for ( $i = $open; $i < $length; $i++ ) {
+		if ( 0 === substr_compare( $html, '<div', $i, 4, true ) ) {
+			$depth++;
+			continue;
+		}
+		if ( 0 === substr_compare( $html, '</div>', $i, 6, true ) ) {
+			$depth--;
+			if ( 0 === $depth ) {
+				return substr( $html, 0, $open ) . $grid . substr( $html, $i + 6 );
+			}
+		}
+	}
+	return $html;
+}
+
+/**
+ * Drop event cards and homepage slides that have no real picture.
+ *
+ * @param string $html Page HTML.
+ * @return string
+ */
+function cc_events_strip_unpictured_cards( $html ) {
+	if ( ! is_string( $html ) ) {
+		return $html;
+	}
+	$html = preg_replace_callback(
+		'#<article\b[^>]*\bcc-event-card\b[^>]*>.*?</article>#is',
+		static function ( $match ) {
+			if ( ! preg_match( '/<img\b[^>]*\bsrc=["\']([^"\']+)["\']/i', $match[0], $src ) ) {
+				return '';
+			}
+			return ( '' === cc_events_picture_url( $src[1] ) ) ? '' : $match[0];
+		},
+		$html
+	);
+	$html = preg_replace_callback(
+		'#<article\b[^>]*\bcc-annual-banner__slide\b[^>]*>.*?</article>#is',
+		static function ( $match ) {
+			if ( ! preg_match( '/<img\b[^>]*\bsrc=["\']([^"\']+)["\']/i', $match[0], $src ) ) {
+				return '';
+			}
+			return ( '' === cc_events_picture_url( $src[1] ) ) ? '' : $match[0];
+		},
+		$html
+	);
+	return is_string( $html ) ? $html : '';
+}
+
+/**
  * Upcoming public events shown on the Events browse, with a map point when one can be resolved.
  *
  * @return array<int, array<string, mixed>>
@@ -106,7 +259,7 @@ function cc_events_map_points() {
 	$now          = gmdate( 'Y-m-d H:i:s' );
 	$search       = isset( $_GET['evnm_search'] ) ? sanitize_text_field( wp_unslash( $_GET['evnm_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-	$sql = "SELECT e.id, e.title, e.slug, e.lat, e.lng, e.venue, e.city, v.slug AS venue_slug, v.lat AS venue_lat, v.lng AS venue_lng
+	$sql = "SELECT e.id, e.title, e.slug, e.lat, e.lng, e.venue, e.city, e.settings, v.slug AS venue_slug, v.lat AS venue_lat, v.lng AS venue_lng
 		FROM {$events_table} e
 		LEFT JOIN {$venues_table} v ON v.id = e.venue_id
 		WHERE e.status = 'published' AND e.visibility = 'public'
@@ -140,12 +293,15 @@ function cc_events_map_points() {
 		}
 	}
 
-	$sql     .= ' ORDER BY ( e.next_occurrence_utc IS NULL ), e.next_occurrence_utc ASC LIMIT 48';
+	$sql     .= ' ORDER BY ( e.next_occurrence_utc IS NULL ), e.next_occurrence_utc ASC LIMIT 200';
 	$rows     = $wpdb->get_results( $wpdb->prepare( $sql, $params ) );
 	$fallback = cc_events_venue_fallbacks();
 	$points   = array();
 
 	foreach ( $rows ? $rows : array() as $row ) {
+		if ( ! cc_events_has_picture( $row ) ) {
+			continue;
+		}
 		$lat = is_numeric( $row->lat ) ? (float) $row->lat : null;
 		$lng = is_numeric( $row->lng ) ? (float) $row->lng : null;
 		if ( ( null === $lat || null === $lng || ( 0.0 === $lat && 0.0 === $lng ) ) && is_numeric( $row->venue_lat ) && is_numeric( $row->venue_lng ) ) {
@@ -167,6 +323,9 @@ function cc_events_map_points() {
 			'lng'   => $lng,
 			'place' => cc_events_place_label( $row->venue, $row->city ),
 		);
+		if ( count( $points ) >= 48 ) {
+			break;
+		}
 	}
 
 	return $points;
@@ -201,6 +360,7 @@ function cc_events_map_html() {
  * @return string
  */
 function cc_events_append_map( $html ) {
+	$html = cc_events_require_browse_pictures( $html );
 	if ( ! is_string( $html ) || false === strpos( $html, 'cc-events-browse' ) || false !== strpos( $html, 'cc-events-map' ) ) {
 		return $html;
 	}
@@ -257,6 +417,72 @@ add_filter(
 		return cc_events_append_map( $content );
 	},
 	25
+);
+
+add_filter(
+	'the_content',
+	function ( $content ) {
+		if ( is_admin() || ! is_string( $content ) ) {
+			return $content;
+		}
+		if ( is_front_page() || false !== strpos( $content, 'cc-event-card' ) || false !== strpos( $content, 'cc-annual-banner__slide' ) ) {
+			return cc_events_strip_unpictured_cards( $content );
+		}
+		return $content;
+	},
+	30
+);
+
+add_filter(
+	'rest_post_dispatch',
+	function ( $response, $server, $request ) {
+		unset( $server );
+		if ( ! $response instanceof WP_REST_Response || ! $request instanceof WP_REST_Request ) {
+			return $response;
+		}
+		if ( 'GET' !== $request->get_method() ) {
+			return $response;
+		}
+		$route = (string) $request->get_route();
+		if ( 0 !== strpos( $route, '/eventonomy/v1/events' ) ) {
+			return $response;
+		}
+		if ( is_user_logged_in() && current_user_can( 'edit_posts' ) && false !== strpos( (string) $request->get_header( 'referer' ), '/wp-admin/' ) ) {
+			return $response;
+		}
+		$data = $response->get_data();
+		if ( ! is_array( $data ) || empty( $data['items'] ) || ! is_array( $data['items'] ) ) {
+			return $response;
+		}
+		$kept = array();
+		foreach ( $data['items'] as $item ) {
+			if ( cc_events_has_picture( $item ) ) {
+				$kept[] = $item;
+			}
+		}
+		$data['items'] = $kept;
+		if ( isset( $data['total'] ) ) {
+			$data['total'] = count( $kept );
+		}
+		$response->set_data( $data );
+		return $response;
+	},
+	30,
+	3
+);
+
+add_action(
+	'template_redirect',
+	function () {
+		if ( is_admin() || ( ! is_front_page() && ! cc_events_is_map_view() ) ) {
+			return;
+		}
+		if ( cc_events_is_map_view() ) {
+			return;
+		}
+		ob_start( 'cc_events_strip_unpictured_cards' );
+	},
+	3
 );
 
 /**

@@ -28,22 +28,26 @@
 
 	function fillListingMain() {
 		var main = document.querySelector('.listora-detail__main');
+		var sidebar = document.querySelector('.listora-detail__sidebar');
 		if (!main) {
 			return;
 		}
 		var contact = document.querySelector('.listora-detail__contact-card');
 		var social = document.querySelector('.listora-detail__social-card');
+		var hours = document.querySelector('.listora-detail__hours-card');
 		var lead = document.querySelector('.listora-lead-form');
 		var claim = document.querySelector('.cc-listing-claim-card, .listora-detail__claimed-badge');
 		var map = document.querySelector('.listora-detail__map-card');
-		if (claim && claim.parentNode !== main) {
-			main.insertBefore(claim, main.firstChild);
-		}
-		[contact, social, lead].forEach(function (node) {
-			if (node) {
-				main.appendChild(node);
+		if (sidebar) {
+			[contact, social, hours, lead].forEach(function (node) {
+				if (node) {
+					sidebar.appendChild(node);
+				}
+			});
+			if (claim) {
+				sidebar.insertBefore(claim, sidebar.firstChild);
 			}
-		});
+		}
 		if (map) {
 			main.appendChild(map);
 		}
