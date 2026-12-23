@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crucial Crucian Events
  * Description: Events browse uses the same split map layout as the listing archives.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: Crucial Crucian
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CC_EVENTS_VERSION', '1.0.6' );
+define( 'CC_EVENTS_VERSION', '1.0.7' );
 define( 'CC_EVENTS_FILE', __FILE__ );
 define( 'CC_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CC_EVENTS_URL', plugin_dir_url( __FILE__ ) );
@@ -45,11 +45,182 @@ function cc_events_is_map_view() {
 	if ( is_page( 46575 ) ) {
 		return true;
 	}
+	if ( is_tax( 'evnm_event_tag' ) ) {
+		$term = get_queried_object();
+		return $term && isset( $term->slug ) && 'cruise-ship' !== $term->slug;
+	}
 	if ( ! is_tax( 'evnm_event_category' ) ) {
 		return false;
 	}
 	$term = get_queried_object();
 	return $term && isset( $term->slug ) && 'cruise-ship' !== $term->slug;
+}
+
+/**
+ * Selected Eventonomy tag slug from the Events browse request.
+ *
+ * @return string
+ */
+function cc_events_selected_tag() {
+	if ( isset( $_GET['evnm_tag'] ) && ! is_array( $_GET['evnm_tag'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tag = sanitize_title( wp_unslash( $_GET['evnm_tag'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return ( 'cruise-ship' === $tag ) ? '' : $tag;
+	}
+	if ( is_tax( 'evnm_event_tag' ) ) {
+		$term = get_queried_object();
+		if ( $term && ! empty( $term->slug ) && 'cruise-ship' !== $term->slug ) {
+			return (string) $term->slug;
+		}
+	}
+	return '';
+}
+
+/**
+ * Event IDs assigned to an Eventonomy tag.
+ *
+ * Eventonomy stores taxonomy rows against event IDs, not WordPress posts.
+ *
+ * @param string $slug Tag slug.
+ * @return int[]
+ */
+function cc_events_ids_for_tag( $slug ) {
+	global $wpdb;
+
+	$slug = sanitize_title( (string) $slug );
+	if ( '' === $slug ) {
+		return array();
+	}
+
+	$ids = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT tr.object_id FROM {$wpdb->term_relationships} tr
+			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+			INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+			WHERE tt.taxonomy = 'evnm_event_tag' AND t.slug = %s",
+			$slug
+		)
+	);
+
+	return array_values( array_unique( array_map( 'intval', $ids ? $ids : array() ) ) );
+}
+
+/**
+ * Keep events that carry the selected tag.
+ *
+ * @param array<int, mixed> $events Event rows.
+ * @param string            $tag    Tag slug.
+ * @return array<int, mixed>
+ */
+function cc_events_filter_by_tag( $events, $tag ) {
+	$tag = sanitize_title( (string) $tag );
+	if ( '' === $tag ) {
+		return $events;
+	}
+	$allowed = array_flip( cc_events_ids_for_tag( $tag ) );
+	$kept    = array();
+	foreach ( (array) $events as $event ) {
+		$id = 0;
+		if ( is_object( $event ) && isset( $event->id ) ) {
+			$id = (int) $event->id;
+		} elseif ( is_array( $event ) && isset( $event['id'] ) ) {
+			$id = (int) $event['id'];
+		}
+		if ( $id && isset( $allowed[ $id ] ) ) {
+			$kept[] = $event;
+		}
+	}
+	return $kept;
+}
+
+/**
+ * Event tags used on the Events browse, excluding cruise-ship calls.
+ *
+ * @return WP_Term[]
+ */
+function cc_events_browse_tags() {
+	if ( ! taxonomy_exists( 'evnm_event_tag' ) ) {
+		return array();
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'evnm_event_tag',
+			'hide_empty' => true,
+		)
+	);
+	if ( is_wp_error( $terms ) || ! $terms ) {
+		return array();
+	}
+
+	$kept = array();
+	foreach ( $terms as $term ) {
+		if ( ! $term instanceof WP_Term || 'cruise-ship' === $term->slug ) {
+			continue;
+		}
+		$kept[] = $term;
+	}
+
+	usort(
+		$kept,
+		static function ( $left, $right ) {
+			$order = array(
+				'annual' => 0,
+				'weekly' => 1,
+			);
+			$left_rank  = isset( $order[ $left->slug ] ) ? $order[ $left->slug ] : 10;
+			$right_rank = isset( $order[ $right->slug ] ) ? $order[ $right->slug ] : 10;
+			if ( $left_rank !== $right_rank ) {
+				return $left_rank <=> $right_rank;
+			}
+			return strcasecmp( $left->name, $right->name );
+		}
+	);
+
+	return $kept;
+}
+
+/**
+ * Filter pills for the event tags already stored on the site.
+ *
+ * @return string
+ */
+function cc_events_tag_pills_html() {
+	$tags = cc_events_browse_tags();
+	if ( ! $tags ) {
+		return '';
+	}
+
+	$base     = home_url( '/events/' );
+	$selected = cc_events_selected_tag();
+	$html     = '<nav class="cc-category-tags cc-events-tags" aria-label="' . esc_attr__( 'Event tags', 'crucial-crucian-events' ) . '">';
+
+	foreach ( $tags as $term ) {
+		$is_active = ( $selected === $term->slug );
+		$url       = $is_active ? $base : add_query_arg( 'evnm_tag', $term->slug, $base );
+		$class     = 'cc-category-tags__chip' . ( $is_active ? ' is-active' : '' );
+		$html     .= '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '"' . ( $is_active ? ' aria-current="true"' : '' ) . '>' . esc_html( wp_specialchars_decode( $term->name ) ) . '</a>';
+	}
+
+	$html .= '</nav>';
+
+	return $html;
+}
+
+/**
+ * Place the event tag row above the browse grid.
+ *
+ * @param string $html Browse markup.
+ * @return string
+ */
+function cc_events_inject_tag_pills( $html ) {
+	if ( ! is_string( $html ) || false === strpos( $html, 'cc-events-browse' ) || false !== strpos( $html, 'cc-events-tags' ) ) {
+		return $html;
+	}
+	$pills = cc_events_tag_pills_html();
+	if ( '' === $pills ) {
+		return $html;
+	}
+	$injected = preg_replace( '#(<div\b[^>]*\bcc-events-browse\b[^>]*>)#i', '$1' . $pills, $html, 1 );
+	return is_string( $injected ) ? $injected : $html;
 }
 
 /**
@@ -186,7 +357,11 @@ function cc_events_require_browse_pictures( $html ) {
 			$category = (string) $term->slug;
 		}
 	}
-	$events = cc_events_pictured_only( cc_non_cruise_events( 200, $search, $category ), 48 );
+	$tag    = cc_events_selected_tag();
+	$events = cc_events_filter_by_tag( cc_non_cruise_events( 200, $search, $category ), $tag );
+	// Weekly events currently have no pictures. Keep the pictured-only browse
+	// until a tag is chosen, then show that tag's events so the filter works.
+	$events = ( '' === $tag ) ? cc_events_pictured_only( $events, 48 ) : array_slice( $events, 0, 48 );
 	$grid   = cc_events_grid_html( $events );
 	$start  = strpos( $html, 'class="cc-events-browse' );
 	if ( false === $start ) {
@@ -258,6 +433,7 @@ function cc_events_map_points() {
 	$venues_table = $wpdb->prefix . 'evnm_venues';
 	$now          = gmdate( 'Y-m-d H:i:s' );
 	$search       = isset( $_GET['evnm_search'] ) ? sanitize_text_field( wp_unslash( $_GET['evnm_search'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$tag          = cc_events_selected_tag();
 
 	$sql = "SELECT e.id, e.title, e.slug, e.lat, e.lng, e.venue, e.city, e.settings, v.slug AS venue_slug, v.lat AS venue_lat, v.lng AS venue_lng
 		FROM {$events_table} e
@@ -293,13 +469,23 @@ function cc_events_map_points() {
 		}
 	}
 
+	if ( '' !== $tag ) {
+		$sql     .= " AND e.id IN (
+			SELECT tr.object_id FROM {$wpdb->term_relationships} tr
+			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+			INNER JOIN {$wpdb->terms} t ON t.term_id = tt.term_id
+			WHERE tt.taxonomy = 'evnm_event_tag' AND t.slug = %s
+		)";
+		$params[] = $tag;
+	}
+
 	$sql     .= ' ORDER BY ( e.next_occurrence_utc IS NULL ), e.next_occurrence_utc ASC LIMIT 200';
 	$rows     = $wpdb->get_results( $wpdb->prepare( $sql, $params ) );
 	$fallback = cc_events_venue_fallbacks();
 	$points   = array();
 
 	foreach ( $rows ? $rows : array() as $row ) {
-		if ( ! cc_events_has_picture( $row ) ) {
+		if ( '' === $tag && ! cc_events_has_picture( $row ) ) {
 			continue;
 		}
 		$lat = is_numeric( $row->lat ) ? (float) $row->lat : null;
@@ -374,7 +560,7 @@ function cc_events_strip_browse_title( $html ) {
  * @return string
  */
 function cc_events_append_map( $html ) {
-	$html = cc_events_strip_browse_title( cc_events_require_browse_pictures( $html ) );
+	$html = cc_events_inject_tag_pills( cc_events_strip_browse_title( cc_events_require_browse_pictures( $html ) ) );
 	if ( ! is_string( $html ) || false === strpos( $html, 'cc-events-browse' ) || false !== strpos( $html, 'cc-events-map' ) ) {
 		return $html;
 	}
@@ -437,6 +623,9 @@ add_filter(
 	'the_content',
 	function ( $content ) {
 		if ( is_admin() || ! is_string( $content ) ) {
+			return $content;
+		}
+		if ( cc_events_is_map_view() && '' !== cc_events_selected_tag() ) {
 			return $content;
 		}
 		if ( is_front_page() || false !== strpos( $content, 'cc-event-card' ) || false !== strpos( $content, 'cc-annual-banner__slide' ) ) {
