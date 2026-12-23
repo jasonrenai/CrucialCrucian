@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Design
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Quiet chrome, picture-forward cards, and content-first layouts for the public site.
- * Version:     1.0.99
+ * Version:     1.0.100
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-design
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_DESIGN_VERSION', '1.0.99' );
+define( 'CC_DESIGN_VERSION', '1.0.100' );
 define( 'CC_DESIGN_FILE', __FILE__ );
 define( 'CC_DESIGN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -38,7 +38,7 @@ function cc_design_enqueue() {
 
 	wp_enqueue_style(
 		'cc-design',
-		CC_DESIGN_URL . 'assets/design-pages-61.css',
+		CC_DESIGN_URL . 'assets/design-pages-62.css',
 		array( 'cc-design-fonts' ),
 		CC_DESIGN_VERSION
 	);
@@ -288,3 +288,70 @@ function cc_design_category_intro( $content ) {
 	return is_string( $updated ) ? $updated : $content;
 }
 add_filter( 'the_content', 'cc_design_category_intro', 20 );
+
+/**
+ * Marketplace archive URL.
+ *
+ * @return string
+ */
+function cc_design_marketplace_url() {
+	if ( function_exists( 'wc_get_page_permalink' ) ) {
+		$url = wc_get_page_permalink( 'shop' );
+		if ( is_string( $url ) && $url ) {
+			return $url;
+		}
+	}
+
+	$page = get_page_by_path( 'marketplace' );
+	if ( $page && 'publish' === $page->post_status ) {
+		$url = get_permalink( $page );
+		if ( is_string( $url ) && $url ) {
+			return $url;
+		}
+	}
+
+	return home_url( '/marketplace/' );
+}
+
+/**
+ * Keep a Marketplace link in the Spectra header when the saved block omits it.
+ *
+ * @param string $block_content Rendered block HTML.
+ * @param array  $block         Block data.
+ * @return string
+ */
+function cc_design_header_marketplace_link( $block_content, $block ) {
+	if ( ! is_string( $block_content ) || false === strpos( $block_content, 'cc-spectra-header' ) ) {
+		return $block_content;
+	}
+
+	if ( false !== strpos( $block_content, 'spectra-button__link">Marketplace' ) ) {
+		return $block_content;
+	}
+
+	$url  = esc_url( cc_design_marketplace_url() );
+	$item = '<a href="' . $url . '" class="wp-block-button__link wp-element-button wp-block-spectra-button spectra-has-gap cc-nav-marketplace">'
+		. '<svg class="spectra-button__icon spectra-button__icon-position-before spectra-icon" xmlns="https://www.w3.org/2000/svg" viewBox="0 0 576 512" fill="currentColor" focusable="false" aria-hidden="true"><path d="M547.6 103.8L490.3 13.1C485.2 5 476.1 0 466.4 0L109.6 0C99.9 0 90.8 5 85.7 13.1L28.4 103.8c-29.6 46.8-3.4 111.9 51.9 119.4c4 .5 8.1 .8 12.1 .8c26.1 0 49.3-11.4 65.2-29.5c15.9 18.1 39.1 29.5 65.2 29.5c26.1 0 49.3-11.4 65.2-29.5c15.9 18.1 39.1 29.5 65.2 29.5c26.2 0 49.3-11.4 65.2-29.5c16 18.1 39.1 29.5 65.2 29.5c4.1 0 8.1-.3 12.1-.8c55.5-7.4 81.8-72.5 52.1-119.4zM499.7 254.9c0 0 0 0 0 0c-5.3 .7-10.7 1.1-16.2 1.1c-12.4 0-24.3-1.9-35.4-5.3L448 384l-320 0 0-133.4c-11.2 3.5-23.2 5.4-35.6 5.4c-5.5 0-11-.4-16.3-1.1l0 145.1c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-145.1z"/></svg>'
+		. '<span class="spectra-button__link">Marketplace</span></a>';
+
+	$updated = preg_replace(
+		'#(<span class="spectra-button__link">Shopping</span></a>)#',
+		'$1' . $item,
+		$block_content,
+		1
+	);
+
+	if ( is_string( $updated ) && $updated !== $block_content ) {
+		return $updated;
+	}
+
+	$updated = preg_replace(
+		'#(<span class="spectra-button__link">Social</span></a>)#',
+		$item . '$1',
+		$block_content,
+		1
+	);
+
+	return is_string( $updated ) ? $updated : $block_content;
+}
+add_filter( 'render_block', 'cc_design_header_marketplace_link', 20, 2 );
