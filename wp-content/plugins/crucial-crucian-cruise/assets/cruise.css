@@ -146,11 +146,24 @@ body.cc-cruise-ship-archive .listora-term-archive {
 	display: none;
 }
 
-body.cc-cruise-event .evnm-page {
+body.cc-cruise-event .evnm-page:has(> .cc-cruise-port) {
 	display: grid !important;
 	grid-template-columns: minmax(0, 1fr) minmax(280px, 340px) !important;
 	gap: 28px !important;
 	align-items: start !important;
+}
+
+.cc-cruise-port--media {
+	position: static;
+}
+
+.cc-cruise-port--media .cc-cruise-port__card {
+	border-radius: 0;
+}
+
+.cc-cruise-port--media .cc-cruise-port__card img {
+	height: auto;
+	aspect-ratio: 1 / 1;
 }
 
 .cc-cruise-port {
@@ -233,7 +246,7 @@ body.cc-cruise-event .evnm-page {
 		padding: 10px 12px;
 	}
 
-	body.cc-cruise-event .evnm-page {
+	body.cc-cruise-event .evnm-page:has(> .cc-cruise-port) {
 		grid-template-columns: 1fr !important;
 	}
 
