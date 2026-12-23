@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crucial Crucian Events
  * Description: Events browse uses the same split map layout as the listing archives.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Author: Crucial Crucian
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CC_EVENTS_VERSION', '1.0.5' );
+define( 'CC_EVENTS_VERSION', '1.0.6' );
 define( 'CC_EVENTS_FILE', __FILE__ );
 define( 'CC_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CC_EVENTS_URL', plugin_dir_url( __FILE__ ) );
@@ -354,13 +354,27 @@ function cc_events_map_html() {
 }
 
 /**
+ * Drop the visible Events heading from the browse markup.
+ *
+ * @param string $html Browse markup.
+ * @return string
+ */
+function cc_events_strip_browse_title( $html ) {
+	if ( ! is_string( $html ) ) {
+		return $html;
+	}
+	$stripped = preg_replace( '#<h1\b[^>]*\bcc-events-browse__title\b[^>]*>.*?</h1>#is', '', $html, 1 );
+	return is_string( $stripped ) ? $stripped : $html;
+}
+
+/**
  * Append the map after the events browse markup.
  *
  * @param string $html Page HTML or content.
  * @return string
  */
 function cc_events_append_map( $html ) {
-	$html = cc_events_require_browse_pictures( $html );
+	$html = cc_events_strip_browse_title( cc_events_require_browse_pictures( $html ) );
 	if ( ! is_string( $html ) || false === strpos( $html, 'cc-events-browse' ) || false !== strpos( $html, 'cc-events-map' ) ) {
 		return $html;
 	}

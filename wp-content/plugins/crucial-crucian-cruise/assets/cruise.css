@@ -10,11 +10,10 @@ body.cc-cruise-ship-archive .listora-term-archive {
 	margin: 8px 0 40px;
 }
 
-.cc-cruise__title {
-	margin: 0 0 16px;
-	color: #153045;
-	font-size: 32px;
-	line-height: 1.2;
+.cc-cruise__filter.is-current,
+.cc-cruise__filter.is-current:hover,
+.cc-cruise__filter.is-current:focus {
+	color: #fff;
 }
 
 .cc-cruise__filters {
@@ -258,10 +257,6 @@ body.cc-cruise-event .evnm-single-event__dock {
 }
 
 @media (max-width: 900px) {
-	.cc-cruise__title {
-		font-size: 26px;
-	}
-
 	.cc-cruise__calendar {
 		display: none;
 	}

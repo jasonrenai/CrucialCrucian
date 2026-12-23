@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Design
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Quiet chrome, picture-forward cards, and content-first layouts for the public site.
- * Version:     1.0.121
+ * Version:     1.0.122
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-design
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_DESIGN_VERSION', '1.0.121' );
+define( 'CC_DESIGN_VERSION', '1.0.122' );
 define( 'CC_DESIGN_FILE', __FILE__ );
 define( 'CC_DESIGN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -38,7 +38,7 @@ function cc_design_enqueue() {
 
 	wp_enqueue_style(
 		'cc-design',
-		CC_DESIGN_URL . 'assets/design-pages-77.css',
+		CC_DESIGN_URL . 'assets/design-pages-78.css',
 		array( 'cc-design-fonts' ),
 		CC_DESIGN_VERSION
 	);
@@ -355,3 +355,18 @@ function cc_design_header_marketplace_link( $block_content, $block ) {
 	return is_string( $updated ) ? $updated : $block_content;
 }
 add_filter( 'render_block', 'cc_design_header_marketplace_link', 20, 2 );
+
+/**
+ * Marketplace archive does not show the shop page title.
+ *
+ * Returning false from woocommerce_show_page_title makes Reign print the same
+ * heading again, so the WooCommerce header action is removed instead.
+ *
+ * @return void
+ */
+function cc_design_hide_marketplace_title() {
+	if ( function_exists( 'is_shop' ) && is_shop() ) {
+		remove_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archive_header' );
+	}
+}
+add_action( 'wp', 'cc_design_hide_marketplace_title' );
