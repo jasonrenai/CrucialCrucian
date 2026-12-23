@@ -250,7 +250,6 @@ function cc_home_register_block() {
 			),
 		),
 		array(
-			cc_home_register_field( 'spectra-pro/register-first-name', 'first_name', 'First name' ),
 			cc_home_register_field( 'spectra-pro/register-user-name', 'username', 'Username', true ),
 			cc_home_register_field( 'spectra-pro/register-email', 'email', 'Email', true ),
 			cc_home_register_field( 'spectra-pro/register-password', 'password', 'Password', true ),

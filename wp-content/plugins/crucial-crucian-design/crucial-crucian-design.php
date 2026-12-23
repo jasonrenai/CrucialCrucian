@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Design
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Quiet chrome, picture-forward cards, and content-first layouts for the public site.
- * Version:     1.0.104
+ * Version:     1.0.109
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-design
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_DESIGN_VERSION', '1.0.104' );
+define( 'CC_DESIGN_VERSION', '1.0.109' );
 define( 'CC_DESIGN_FILE', __FILE__ );
 define( 'CC_DESIGN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -38,7 +38,7 @@ function cc_design_enqueue() {
 
 	wp_enqueue_style(
 		'cc-design',
-		CC_DESIGN_URL . 'assets/design-pages-64.css',
+		CC_DESIGN_URL . 'assets/design-pages-67.css',
 		array( 'cc-design-fonts' ),
 		CC_DESIGN_VERSION
 	);
@@ -355,3 +355,94 @@ function cc_design_header_marketplace_link( $block_content, $block ) {
 	return is_string( $updated ) ? $updated : $block_content;
 }
 add_filter( 'render_block', 'cc_design_header_marketplace_link', 20, 2 );
+
+/**
+ * Social URL used by the public header.
+ *
+ * @return string
+ */
+function cc_design_social_url() {
+	return home_url( '/activity/' );
+}
+
+/**
+ * Bookmarks URL for a signed-in member.
+ *
+ * @return string
+ */
+function cc_design_bookmarks_url() {
+	return home_url( '/me/bookmarks/' );
+}
+
+/**
+ * My Listings URL.
+ *
+ * @return string
+ */
+function cc_design_my_listings_url() {
+	$page_id = (int) get_option( 'wb_listora_dashboard_page_id' );
+	if ( $page_id > 0 ) {
+		$url = get_permalink( $page_id );
+		if ( is_string( $url ) && $url ) {
+			return $url;
+		}
+	}
+
+	return home_url( '/my-listings/' );
+}
+
+/**
+ * Logged-out header actions for visitor destinations.
+ *
+ * @return string
+ */
+function cc_design_visitor_actions_html() {
+	if ( is_user_logged_in() ) {
+		return '';
+	}
+
+	$items = array(
+		array(
+			'label' => __( 'Social', 'crucial-crucian-design' ),
+			'url'   => cc_design_social_url(),
+			'class' => 'cc-visitor-action cc-visitor-action--social',
+		),
+		array(
+			'label' => __( 'My Listings', 'crucial-crucian-design' ),
+			'url'   => cc_design_my_listings_url(),
+			'class' => 'cc-visitor-action cc-visitor-action--listings',
+		),
+		array(
+			'label' => __( 'Bookmarks', 'crucial-crucian-design' ),
+			'url'   => cc_design_bookmarks_url(),
+			'class' => 'cc-visitor-action cc-visitor-action--bookmarks',
+		),
+	);
+
+	$html = '<nav class="cc-visitor-actions" aria-label="' . esc_attr__( 'Visitor destinations', 'crucial-crucian-design' ) . '">';
+	foreach ( $items as $item ) {
+		$html .= '<a class="' . esc_attr( $item['class'] ) . '" href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a>';
+	}
+	$html .= '</nav>';
+
+	return $html;
+}
+
+/**
+ * Print visitor header actions for logged-out visitors.
+ *
+ * @return void
+ */
+function cc_design_print_visitor_actions() {
+	if ( is_admin() ) {
+		return;
+	}
+
+	$html = cc_design_visitor_actions_html();
+	if ( '' === $html ) {
+		return;
+	}
+
+	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+add_action( 'wp_footer', 'cc_design_print_visitor_actions', 5 );
