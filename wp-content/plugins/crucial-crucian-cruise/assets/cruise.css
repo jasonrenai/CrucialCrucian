@@ -27,13 +27,19 @@ body.cc-cruise-ship-archive .listora-term-archive {
 .cc-cruise__filter {
 	display: inline-flex;
 	align-items: center;
-	padding: 8px 14px;
-	border: 1px solid #d5d5d5;
-	border-radius: 999px;
+	padding: 7px 12px;
+	border: 1px solid rgba(21, 48, 69, 0.16);
+	border-radius: 22px;
 	background: #fff;
 	color: #153045;
+	font-size: 13px;
 	font-weight: 600;
 	text-decoration: none;
+}
+
+.cc-cruise__filter:hover,
+.cc-cruise__filter:focus {
+	border-color: #153045;
 }
 
 .cc-cruise__filter.is-current {
@@ -54,7 +60,7 @@ body.cc-cruise-ship-archive .listora-term-archive {
 .cc-cruise__count,
 .cc-cruise__empty {
 	margin: 0;
-	color: #555;
+	color: #3d5160;
 }
 
 .cc-cruise__months {
@@ -71,16 +77,16 @@ body.cc-cruise-ship-archive .listora-term-archive {
 .cc-cruise__calendar {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
-	border-top: 1px solid #e0d8cc;
-	border-left: 1px solid #e0d8cc;
+	border-top: 1px solid rgba(21, 48, 69, 0.12);
+	border-left: 1px solid rgba(21, 48, 69, 0.12);
 	background: #fff;
 }
 
 .cc-cruise__weekday,
 .cc-cruise__day {
 	min-width: 0;
-	border-right: 1px solid #e0d8cc;
-	border-bottom: 1px solid #e0d8cc;
+	border-right: 1px solid rgba(21, 48, 69, 0.12);
+	border-bottom: 1px solid rgba(21, 48, 69, 0.12);
 }
 
 .cc-cruise__weekday {
@@ -88,7 +94,7 @@ body.cc-cruise-ship-archive .listora-term-archive {
 	color: #153045;
 	font-size: 13px;
 	font-weight: 700;
-	background: #f7f1e6;
+	background: #e7f1f0;
 }
 
 .cc-cruise__day {
@@ -98,11 +104,11 @@ body.cc-cruise-ship-archive .listora-term-archive {
 }
 
 .cc-cruise__day.is-empty {
-	background: #faf7f2;
+	background: #f4f7f6;
 }
 
 .cc-cruise__day.is-today {
-	background: #f4faf8;
+	background: #e7f4f3;
 }
 
 .cc-cruise__date {
@@ -118,10 +124,17 @@ body.cc-cruise-ship-archive .listora-term-archive {
 	gap: 1px;
 	margin: 0 0 6px;
 	padding: 6px 7px;
+	border: 1px solid rgba(21, 48, 69, 0.1);
 	border-radius: 8px;
-	background: #f7f1e6;
+	background: #f4f7f6;
 	color: inherit;
 	text-decoration: none;
+}
+
+.cc-cruise__call:hover,
+.cc-cruise__call:focus {
+	border-color: rgba(21, 48, 69, 0.28);
+	background: #e7f1f0;
 }
 
 .cc-cruise__time {
@@ -138,7 +151,7 @@ body.cc-cruise-ship-archive .listora-term-archive {
 }
 
 .cc-cruise__port {
-	color: #555;
+	color: #3d5160;
 	font-size: 12px;
 }
 
@@ -181,7 +194,7 @@ body.cc-cruise-event .evnm-single-event__dock {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	border: 1px solid #e4dccf;
+	border: 1px solid rgba(21, 48, 69, 0.12);
 	border-radius: 16px;
 	background: #fff;
 	color: inherit;
@@ -219,7 +232,7 @@ body.cc-cruise-event .evnm-single-event__dock {
 
 .cc-cruise-port__place {
 	margin: 6px 0 16px;
-	color: #555;
+	color: #3d5160;
 }
 
 @media (max-width: 900px) {
