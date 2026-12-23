@@ -70,6 +70,7 @@ class CC_Directory_Footer {
 			'columns'     => self::link_columns(),
 			'credit_url'  => 'https://spokencode.com/',
 			'credit_logo' => CC_DIRECTORY_URL . 'assets/spokencode-logo.png',
+			'social'      => self::social_links(),
 		);
 	}
 
@@ -137,7 +138,19 @@ class CC_Directory_Footer {
 
 		echo '<div class="cc-foot__legal">';
 		echo '<div class="cc-foot__legal-inner">';
+		echo '<div class="cc-foot__legal-start">';
 		echo '<p>' . esc_html( sprintf( '© %s Crucial Crucian', $year ) ) . '</p>';
+		$social = ! empty( $data['social'] ) && is_array( $data['social'] ) ? $data['social'] : self::social_links();
+		if ( $social ) {
+			echo '<nav class="cc-foot__social" aria-label="' . esc_attr__( 'Social', 'crucial-crucian-directory' ) . '">';
+			foreach ( $social as $item ) {
+				echo '<a class="cc-foot__social-link" href="' . esc_url( $item['url'] ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $item['label'] ) . '">';
+				echo $item['icon']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline SVG from social_links().
+				echo '</a>';
+			}
+			echo '</nav>';
+		}
+		echo '</div>';
 		$credit_url  = ! empty( $data['credit_url'] ) ? $data['credit_url'] : 'https://spokencode.com/';
 		$credit_logo = isset( $data['credit_logo'] ) ? $data['credit_logo'] : '';
 		if ( $credit_logo ) {
@@ -194,6 +207,26 @@ class CC_Directory_Footer {
 			array( 'name' => __( 'Directory', 'crucial-crucian-directory' ), 'url' => home_url( '/listings/' ) ),
 			array( 'name' => __( 'Articles', 'crucial-crucian-directory' ), 'url' => self::articles_url() ),
 			array( 'name' => __( 'Activity', 'crucial-crucian-directory' ), 'url' => home_url( '/activity/' ) ),
+		);
+	}
+
+	/**
+	 * Public social profiles shown beside the footer credit.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private static function social_links() {
+		return array(
+			array(
+				'label' => 'Facebook',
+				'url'   => 'https://www.facebook.com/profile.php?id=100093376683675',
+				'icon'  => '<svg class="cc-foot__social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 5.02 3.66 9.18 8.44 9.93v-7.03H7.9v-2.9h2.4V9.84c0-2.37 1.4-3.69 3.56-3.69 1.03 0 2.12.19 2.12.19v2.33h-1.2c-1.18 0-1.55.73-1.55 1.48v1.78h2.64l-.42 2.9h-2.22V22c4.78-.75 8.44-4.91 8.44-9.93z"/></svg>',
+			),
+			array(
+				'label' => 'Instagram',
+				'url'   => 'https://www.instagram.com/crucial_crucian/',
+				'icon'  => '<svg class="cc-foot__social-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9A4.5 4.5 0 0 1 16.5 21h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm0 1.8A2.7 2.7 0 0 0 4.8 7.5v9A2.7 2.7 0 0 0 7.5 19.2h9a2.7 2.7 0 0 0 2.7-2.7v-9A2.7 2.7 0 0 0 16.5 4.8h-9zM17.4 6.3a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zM12 8.1A3.9 3.9 0 1 1 8.1 12 3.9 3.9 0 0 1 12 8.1zm0 1.8A2.1 2.1 0 1 0 14.1 12 2.1 2.1 0 0 0 12 9.9z"/></svg>',
+			),
 		);
 	}
 
