@@ -363,8 +363,6 @@ function cc_home_block_markup() {
 			),
 		),
 		array(
-			cc_home_text_block( 'Sign up', 'p' ),
-			cc_home_text_block( 'Keep a place, or put yours on the map.', 'h2' ),
 			cc_home_container_block(
 				array(
 					'width'  => '100%',
@@ -387,6 +385,22 @@ function cc_home_block_markup() {
 					),
 				),
 				array(
+					cc_home_container_block(
+						array(
+							'anchor' => 'cc-home-signup-intro',
+							'layout' => array(
+								'type'              => 'flex',
+								'orientation'       => 'vertical',
+								'flexWrap'          => 'nowrap',
+								'justifyContent'    => 'center',
+								'verticalAlignment' => 'center',
+							),
+						),
+						array(
+							cc_home_text_block( 'Sign up', 'p' ),
+							cc_home_text_block( 'Keep a place, or put yours on the map.', 'h2' ),
+						)
+					),
 					cc_home_container_block(
 						array(
 							'anchor' => 'cc-home-signup-visitor',
