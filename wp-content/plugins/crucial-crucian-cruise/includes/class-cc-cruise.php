@@ -200,7 +200,6 @@ class CC_Cruise {
 		ob_start();
 		?>
 		<section class="cc-cruise" aria-label="<?php esc_attr_e( 'Cruise ship calls', 'crucial-crucian-cruise' ); ?>">
-			<h1 class="cc-cruise__title"><?php esc_html_e( 'Cruise Ships', 'crucial-crucian-cruise' ); ?></h1>
 			<nav class="cc-cruise__filters" aria-label="<?php esc_attr_e( 'Filter by port', 'crucial-crucian-cruise' ); ?>">
 				<?php self::filter_link( '', __( 'All ports', 'crucial-crucian-cruise' ), $port, $month ); ?>
 				<?php foreach ( cc_cruise_ports() as $slug => $info ) : ?>

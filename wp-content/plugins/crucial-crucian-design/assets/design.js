@@ -75,17 +75,6 @@
 		}
 	}
 
-	function eventsTitle() {
-		var browse = document.querySelector('.cc-events-browse');
-		if (!browse || browse.querySelector('.cc-events-browse__title')) {
-			return;
-		}
-		var heading = document.createElement('h1');
-		heading.className = 'cc-events-browse__title';
-		heading.textContent = 'Events';
-		browse.insertBefore(heading, browse.firstChild);
-	}
-
 	function isPhoneScroller() {
 		return window.matchMedia('(max-width: 700px)').matches;
 	}
@@ -307,7 +296,6 @@
 		fillListingMain();
 		movePostAd();
 		hideEmptyAuthor();
-		eventsTitle();
 		alignPhoneScrollers();
 		tidyListingSort();
 		markCurrentNav();
