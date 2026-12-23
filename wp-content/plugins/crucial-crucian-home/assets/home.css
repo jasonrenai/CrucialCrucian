@@ -43,8 +43,8 @@ body.home .cc-annual-banner__slide a {
 }
 
 .cc-activity-card img {
-	width: 40px;
-	height: 40px;
+	width: 72px;
+	height: 72px;
 	border-radius: 999px;
 	flex: 0 0 auto;
 }
@@ -88,5 +88,10 @@ body.home .cc-annual-banner__slide a {
 
 	.cc-activity-card {
 		flex-basis: 280px;
+	}
+
+	.cc-activity-card img {
+		width: 64px;
+		height: 64px;
 	}
 }

@@ -312,7 +312,7 @@ class CC_Home {
 	 * @return string
 	 */
 	public static function render() {
-		if ( ! function_exists( 'cc_home_row_open' ) || ! function_exists( 'cc_annual_event_banner' ) || ! function_exists( 'cc_home_listing_ids' ) || ! function_exists( 'cc_render_listing_card' ) ) {
+		if ( ! function_exists( 'cc_home_row_open' ) || ! function_exists( 'cc_home_listing_ids' ) || ! function_exists( 'cc_render_listing_card' ) ) {
 			if ( function_exists( 'cc_home_rows_shortcode' ) ) {
 				return cc_home_rows_shortcode();
 			}
@@ -320,7 +320,11 @@ class CC_Home {
 		}
 
 		ob_start();
-		echo cc_annual_event_banner(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		if ( function_exists( 'cc_home_event_scroller' ) ) {
+			echo cc_home_event_scroller(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		} elseif ( function_exists( 'cc_annual_event_banner' ) ) {
+			echo cc_annual_event_banner(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
 		echo '<div class="cc-home-rows">';
 		foreach ( cc_home_row_definitions( home_url() ) as $row ) {
 			cc_home_row_open( $row['title'], $row['view_all'] );
@@ -376,7 +380,7 @@ class CC_Home {
 			echo '<div class="cc-home-card cc-activity-card">';
 			echo '<a href="' . esc_url( $update['url'] ) . '">';
 			echo '<span class="cc-activity-card__who">';
-			echo get_avatar( $update['user_id'], 64, '', $update['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo get_avatar( $update['user_id'], 96, '', $update['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			echo '<span class="cc-activity-card__meta">';
 			echo '<span class="cc-activity-card__name">' . esc_html( $update['name'] ) . '</span>';
 			if ( $update['when'] ) {

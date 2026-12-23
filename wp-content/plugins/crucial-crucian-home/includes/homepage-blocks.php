@@ -290,7 +290,7 @@ function cc_home_block_markup() {
 				'htmlTag' => 'section',
 				'layout'  => array(
 					'type'        => 'flex',
-					'orientation' => 'horizontal',
+					'orientation' => 'vertical',
 					'flexWrap'    => 'nowrap',
 				),
 			),
