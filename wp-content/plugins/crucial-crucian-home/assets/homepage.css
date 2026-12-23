@@ -385,35 +385,43 @@ body.home #cc-home-signup {
 #cc-home-signup-business {
 	flex: none;
 	align-self: stretch;
-	border: 1px solid rgba(92, 74, 52, 0.16);
-	border-radius: 8px;
-	padding: 22px;
+	border: 1px solid #d7e0de;
+	border-radius: 12px;
+	padding: 24px;
+	background: #fff;
+}
+
+#cc-home-signup-visitor h3,
+#cc-home-signup-business h3 {
+	font-family: Outfit, sans-serif;
+	color: #153045;
 }
 
 #cc-home-signup-visitor label,
 #cc-home-signup-visitor .wp-block-spectra-pro-form-input-label {
 	display: block;
-	margin: 0 0 4px;
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: #6d6254;
+	margin: 0 0 6px;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+	color: #153045;
 }
 
 #cc-home-signup-visitor .wp-block-spectra-pro-register,
 #cc-home-signup-visitor form {
 	display: grid;
-	gap: 10px;
+	gap: 14px;
 }
 
 #cc-home-signup-visitor input {
 	width: 100%;
-	min-height: 44px;
-	border-radius: 14px;
-	border: 1px solid rgba(92, 74, 52, 0.16);
+	min-height: 46px;
+	border-radius: 10px;
+	border: 1px solid #d7e0de;
 	padding: 0 12px;
-	background: #f7f1e6;
+	background: #fff;
+	color: #153045;
 }
 
 #cc-home-activity .cc-home-activity-list {
@@ -433,12 +441,20 @@ body.home #cc-home-activity .cc-activity-card a {
 }
 
 #cc-home-signup-visitor .wp-block-spectra-pro-form-button,
-#cc-home-signup-visitor button {
-	background: #e2b15a !important;
-	color: #03161a !important;
+#cc-home-signup-visitor button[type="submit"] {
+	background: #1A7A86 !important;
+	color: #fff !important;
 	border: 0 !important;
-	border-radius: 999px !important;
+	border-radius: 10px !important;
 	font-weight: 700 !important;
+	min-height: 48px;
+}
+
+#cc-home-signup-visitor .spectra-pro-form-input-field__password-toggle {
+	background: transparent !important;
+	color: #153045 !important;
+	border: 0 !important;
+	border-radius: 8px !important;
 }
 
 body.home .cc-annual-banner {

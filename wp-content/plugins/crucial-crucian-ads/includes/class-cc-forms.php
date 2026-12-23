@@ -51,7 +51,7 @@ class CC_Forms {
 
 		$error = isset( $_GET['cc_reg'] ) ? sanitize_key( wp_unslash( $_GET['cc_reg'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$messages = array(
-			'missing'  => 'Enter your name, username, email, and password.',
+			'missing'  => 'Enter your username, email, and password.',
 			'email'    => 'Enter a valid email address.',
 			'exists'   => 'That username or email is already registered.',
 			'match'    => 'The passwords do not match.',
@@ -69,7 +69,6 @@ class CC_Forms {
 			<?php endif; ?>
 			<form method="post" action="<?php echo esc_url( get_permalink() ); ?>">
 				<?php wp_nonce_field( 'cc_account_register', 'cc_register_nonce' ); ?>
-				<label>Name <input type="text" name="cc_name" required autocomplete="name" /></label>
 				<label>Username <input type="text" name="cc_username" required autocomplete="username" /></label>
 				<label>Email <input type="email" name="cc_email" required autocomplete="email" /></label>
 				<label>Password <input type="password" name="cc_password" required autocomplete="new-password" /></label>
@@ -92,13 +91,12 @@ class CC_Forms {
 			exit;
 		}
 
-		$name     = isset( $_POST['cc_name'] ) ? sanitize_text_field( wp_unslash( $_POST['cc_name'] ) ) : '';
 		$username = isset( $_POST['cc_username'] ) ? sanitize_user( wp_unslash( $_POST['cc_username'] ), true ) : '';
 		$email    = isset( $_POST['cc_email'] ) ? sanitize_email( wp_unslash( $_POST['cc_email'] ) ) : '';
 		$password = isset( $_POST['cc_password'] ) ? (string) wp_unslash( $_POST['cc_password'] ) : '';
 		$confirm  = isset( $_POST['cc_password_confirm'] ) ? (string) wp_unslash( $_POST['cc_password_confirm'] ) : '';
 
-		if ( '' === $name || '' === $username || '' === $email || '' === $password ) {
+		if ( '' === $username || '' === $email || '' === $password ) {
 			wp_safe_redirect( add_query_arg( 'cc_reg', 'missing', $redirect ) );
 			exit;
 		}
@@ -120,8 +118,7 @@ class CC_Forms {
 				'user_login'   => $username,
 				'user_email'   => $email,
 				'user_pass'    => $password,
-				'display_name' => $name,
-				'first_name'   => $name,
+				'display_name' => $username,
 				'role'         => get_option( 'default_role', 'subscriber' ),
 			)
 		);

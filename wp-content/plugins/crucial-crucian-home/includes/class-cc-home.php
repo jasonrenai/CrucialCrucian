@@ -25,6 +25,34 @@ class CC_Home {
 		add_filter( 'posts_where', array( __CLASS__, 'require_listing_picture_sql' ), 10, 2 );
 		add_filter( 'buddynext_header_user_menu_links', array( __CLASS__, 'user_menu_listings_link' ), 20, 2 );
 		add_filter( 'buddynext_rail_items', array( __CLASS__, 'rail_listings_link' ), 25, 2 );
+		add_filter( 'render_block', array( __CLASS__, 'strip_register_name_fields' ), 12, 2 );
+		add_filter( 'pre_option_buddynext_reg_ask_name', array( __CLASS__, 'skip_signup_name' ) );
+	}
+
+	/**
+	 * Initial account creation does not ask for a first or last name.
+	 *
+	 * @param mixed $value Stored option value.
+	 * @return string
+	 */
+	public static function skip_signup_name( $value ) {
+		unset( $value );
+		return '0';
+	}
+
+	/**
+	 * Drop first-name and last-name blocks from public Spectra registration.
+	 *
+	 * @param string $block_content Rendered block HTML.
+	 * @param array  $block         Block data.
+	 * @return string
+	 */
+	public static function strip_register_name_fields( $block_content, $block ) {
+		$name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+		if ( in_array( $name, array( 'spectra-pro/register-first-name', 'spectra-pro/register-last-name' ), true ) ) {
+			return '';
+		}
+		return $block_content;
 	}
 
 	/**
