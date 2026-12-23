@@ -258,6 +258,18 @@ body.admin-bar #masthead.site-header {
 		row-gap: 4px !important;
 		gap: 4px 0 !important;
 	}
+
+	body:not(.mobile-panel-open) #masthead #cc-spectra-header .wp-block-spectra-button {
+		padding-left: 2px !important;
+		padding-right: 2px !important;
+	}
+}
+
+@media (min-width: 1440px) {
+	body:not(.mobile-panel-open) #masthead #cc-spectra-header .wp-block-spectra-button {
+		padding-left: 6px !important;
+		padding-right: 6px !important;
+	}
 }
 
 /* Picture-forward listing cards: square photo, title, one location. */
