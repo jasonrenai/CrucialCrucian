@@ -10,6 +10,7 @@ function wp_strip_all_tags( $text ) {
 }
 
 require dirname( __DIR__ ) . '/includes/rows.php';
+require dirname( __DIR__ ) . '/includes/class-cc-listing-activity.php';
 
 $failed = 0;
 
@@ -44,6 +45,11 @@ cc_home_assert( 'long status is trimmed', mb_strlen( $long ) <= 180 && '…' ===
 cc_home_assert( 'empty html is empty', '' === cc_home_status_excerpt( '<p>   </p>' ) );
 cc_home_assert( 'sales post is off topic', cc_home_status_is_offtopic( 'Mary Janes for sale this weekend' ) );
 cc_home_assert( 'island update stays', ! cc_home_status_is_offtopic( 'Sunset at Rainbow Beach tonight' ) );
+cc_home_assert( 'listing announcement is detected', CC_Listing_Activity::content_announces_listing( 'added a new listing' ) );
+cc_home_assert( 'member post is not a listing announcement', ! CC_Listing_Activity::content_announces_listing( 'Sunset at Rainbow Beach tonight' ) );
+cc_home_assert( 'listing card is dropped', CC_Listing_Activity::is_listing_added_card( array( 'type' => 'listing', 'content' => 'added a new listing' ) ) );
+cc_home_assert( 'event card stays', ! CC_Listing_Activity::is_listing_added_card( array( 'type' => 'event', 'content' => 'scheduled an event' ) ) );
+cc_home_assert( 'review card stays', ! CC_Listing_Activity::is_listing_added_card( array( 'type' => 'listing', 'content' => 'reviewed a listing', 'link_meta' => array( 'listing_id' => 12, 'review_id' => 4 ) ) ) );
 
 if ( $failed ) {
 	echo "$failed failed\n";

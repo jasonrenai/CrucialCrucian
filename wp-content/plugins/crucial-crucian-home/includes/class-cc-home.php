@@ -536,6 +536,9 @@ class CC_Home {
 		if ( cc_home_status_is_offtopic( $content ) ) {
 			return null;
 		}
+		if ( class_exists( 'CC_Listing_Activity' ) && CC_Listing_Activity::content_announces_listing( $content ) ) {
+			return null;
+		}
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
 			return null;
