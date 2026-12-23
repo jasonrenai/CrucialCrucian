@@ -31,14 +31,21 @@
 		if (!main) {
 			return;
 		}
-		var panel = main.querySelector('[data-listora-panel="overview"]') || main;
-		var hours = document.querySelector('.listora-detail__hours-card');
 		var contact = document.querySelector('.listora-detail__contact-card');
-		if (hours && hours.parentNode !== panel) {
-			panel.appendChild(hours);
+		var social = document.querySelector('.listora-detail__social-card');
+		var lead = document.querySelector('.listora-lead-form');
+		var claim = document.querySelector('.cc-listing-claim-card, .listora-detail__claimed-badge');
+		var map = document.querySelector('.listora-detail__map-card');
+		if (claim && claim.parentNode !== main) {
+			main.insertBefore(claim, main.firstChild);
 		}
-		if (contact && contact.parentNode !== panel) {
-			panel.appendChild(contact);
+		[contact, social, lead].forEach(function (node) {
+			if (node) {
+				main.appendChild(node);
+			}
+		});
+		if (map) {
+			main.appendChild(map);
 		}
 	}
 
@@ -326,6 +333,8 @@
 		window.setTimeout(placePrefooter, 50);
 		window.setTimeout(placePrefooter, 300);
 		window.setTimeout(placePrefooter, 800);
+		window.setTimeout(fillListingMain, 50);
+		window.setTimeout(fillListingMain, 300);
 		window.setTimeout(hideAnnualEventIds, 300);
 		window.setTimeout(hideAnnualEventIds, 900);
 	});
