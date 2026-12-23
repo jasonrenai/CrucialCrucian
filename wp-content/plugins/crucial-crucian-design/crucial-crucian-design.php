@@ -359,14 +359,14 @@ add_filter( 'render_block', 'cc_design_header_marketplace_link', 20, 2 );
 /**
  * Marketplace archive does not show the shop page title.
  *
- * @param bool $show Whether WooCommerce prints the title.
- * @return bool
+ * Returning false from woocommerce_show_page_title makes Reign print the same
+ * heading again, so the WooCommerce header action is removed instead.
+ *
+ * @return void
  */
-function cc_design_hide_marketplace_title( $show ) {
+function cc_design_hide_marketplace_title() {
 	if ( function_exists( 'is_shop' ) && is_shop() ) {
-		return false;
+		remove_action( 'woocommerce_shop_loop_header', 'woocommerce_product_taxonomy_archive_header' );
 	}
-
-	return $show;
 }
-add_filter( 'woocommerce_show_page_title', 'cc_design_hide_marketplace_title' );
+add_action( 'wp', 'cc_design_hide_marketplace_title' );
