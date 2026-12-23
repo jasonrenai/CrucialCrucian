@@ -28,7 +28,7 @@ body.home .cc-annual-banner__slide a {
 	min-height: 0;
 	padding: 12px;
 	box-sizing: border-box;
-	border: 1px solid #e6e6e6;
+	border: 0;
 	border-radius: 12px;
 	background: #fff;
 	color: inherit;

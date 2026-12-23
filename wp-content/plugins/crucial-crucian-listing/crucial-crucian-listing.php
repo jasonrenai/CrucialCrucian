@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crucial Crucian Listing
  * Description: Single listing tags, one contact form, social icons, and related events and products.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Author: Crucial Crucian
  * Requires at least: 6.5
  * Requires PHP: 8.1
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_LISTING_VERSION', '1.0.8' );
+define( 'CC_LISTING_VERSION', '1.0.9' );
 define( 'CC_LISTING_FILE', __FILE__ );
 define( 'CC_LISTING_DIR', plugin_dir_path( __FILE__ ) );
 
