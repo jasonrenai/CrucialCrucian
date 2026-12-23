@@ -30,6 +30,10 @@ cc_cruise_assert( 'frederiksted listing', 45478 === (int) cc_cruise_port_for_ven
 cc_cruise_assert( 'crown bay listing', 46599 === (int) cc_cruise_port_for_venue( 7 )['listing_id'] );
 cc_cruise_assert( 'havensight listing', 46600 === (int) cc_cruise_port_for_venue( 8 )['listing_id'] );
 cc_cruise_assert( 'unknown venue has no port', null === cc_cruise_port_for_venue( 1 ) );
+cc_cruise_assert( 'rsvp settings become none', '{"registration_mode":"none"}' === cc_cruise_settings_without_rsvp( '{"registration_mode":"rsvp"}' ) );
+cc_cruise_assert( 'none settings stay unchanged', '{"registration_mode":"none"}' === cc_cruise_settings_without_rsvp( '{"registration_mode":"none"}' ) );
+$kept = json_decode( cc_cruise_settings_without_rsvp( '{"image":"ship.jpg","registration_mode":"rsvp"}' ), true );
+cc_cruise_assert( 'other settings are kept', is_array( $kept ) && 'ship.jpg' === $kept['image'] && 'none' === $kept['registration_mode'] );
 
 if ( $failed ) {
 	echo "$failed failed\n";

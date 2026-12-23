@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Cruise Ships
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Cruise Ships page lists port calls on a calendar, with the ports as filters.
- * Version:     1.0.4
+ * Version:     1.0.6
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-cruise
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_CRUISE_VERSION', '1.0.4' );
+define( 'CC_CRUISE_VERSION', '1.0.6' );
 define( 'CC_CRUISE_FILE', __FILE__ );
 define( 'CC_CRUISE_DIR', plugin_dir_path( __FILE__ ) );
 
