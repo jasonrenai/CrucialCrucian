@@ -16,7 +16,7 @@ body.home .entry-content {
 body.home .entry-content h1,
 body.home .entry-content h2,
 body.home .entry-content h3 {
-	font-family: Fraunces, serif;
+	font-family: Outfit, sans-serif;
 	color: #06262c;
 	letter-spacing: -0.03em;
 }
@@ -220,7 +220,7 @@ body.home #cc-home-activity .cc-home-activity-list {
 	background: rgba(247, 241, 230, 0.92) !important;
 	color: #06262c !important;
 	border: 1px solid rgba(92, 74, 52, 0.16) !important;
-	font-family: Fraunces, serif;
+	font-family: Outfit, sans-serif;
 	font-size: 24px !important;
 }
 
