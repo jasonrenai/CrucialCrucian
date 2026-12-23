@@ -359,9 +359,31 @@ body.home {
 	align-items: stretch;
 }
 
+body.home #cc-home-signup {
+	padding-top: 80px !important;
+	padding-bottom: 80px !important;
+}
+
+#cc-home-signup > .wp-block-spectra-container.is-horizontal {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+	align-items: stretch;
+	gap: 24px;
+}
+
+#cc-home-signup > .wp-block-spectra-container.is-horizontal > .wp-block-spectra-container {
+	width: auto !important;
+	max-width: none !important;
+	min-width: 0;
+}
+
+#cc-home-signup > .wp-block-spectra-container.is-horizontal > .wp-block-spectra-container:first-child {
+	align-self: center;
+}
+
 #cc-home-signup-visitor,
 #cc-home-signup-business {
-	flex: 1 1 280px;
+	flex: none;
 	align-self: stretch;
 	border: 1px solid rgba(92, 74, 52, 0.16);
 	border-radius: 8px;
@@ -430,6 +452,14 @@ body.home .cc-annual-banner {
 	#cc-home-activity .cc-home-activity-list {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+
+	#cc-home-signup > .wp-block-spectra-container.is-horizontal {
+		grid-template-columns: 1fr;
+	}
+
+	#cc-home-signup-visitor {
+		order: 0;
+	}
 }
 
 @media (max-width: 700px) {
@@ -446,6 +476,8 @@ body.home .cc-annual-banner {
 		margin-left: 0;
 		margin-right: 0;
 		border-radius: 0;
+		padding-top: 48px !important;
+		padding-bottom: 48px !important;
 	}
 
 	.cc-home-search {
@@ -457,8 +489,12 @@ body.home .cc-annual-banner {
 		flex-direction: column;
 	}
 
+	#cc-home-signup > .wp-block-spectra-container.is-horizontal {
+		grid-template-columns: 1fr;
+	}
+
 	#cc-home-signup-visitor {
-		order: -1;
+		order: 0;
 	}
 
 	#cc-home-activity .cc-home-activity-list {

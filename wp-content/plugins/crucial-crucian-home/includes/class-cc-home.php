@@ -23,6 +23,117 @@ class CC_Home {
 		add_filter( 'query_vars', array( __CLASS__, 'picture_query_var' ) );
 		add_filter( 'spectra_pro_loop_builder_query_args', array( __CLASS__, 'require_listing_picture' ), 10, 2 );
 		add_filter( 'posts_where', array( __CLASS__, 'require_listing_picture_sql' ), 10, 2 );
+		add_filter( 'buddynext_header_user_menu_links', array( __CLASS__, 'user_menu_listings_link' ), 20, 2 );
+		add_filter( 'buddynext_rail_items', array( __CLASS__, 'rail_listings_link' ), 25, 2 );
+	}
+
+	/**
+	 * Listora dashboard URL for the signed-in member.
+	 *
+	 * @return string
+	 */
+	public static function listings_url() {
+		$page_id = (int) get_option( 'wb_listora_dashboard_page_id' );
+		if ( $page_id > 0 ) {
+			$url = get_permalink( $page_id );
+			if ( $url ) {
+				return $url;
+			}
+		}
+		return home_url( '/my-listings/' );
+	}
+
+	/**
+	 * Add My Listings to the header account menu.
+	 *
+	 * @param array<int, array<string, string>> $links   Account menu links.
+	 * @param int                               $user_id Member ID.
+	 * @return array<int, array<string, string>>
+	 */
+	public static function user_menu_listings_link( $links, $user_id ) {
+		unset( $user_id );
+		if ( ! is_user_logged_in() || ! is_array( $links ) ) {
+			return $links;
+		}
+
+		foreach ( $links as $link ) {
+			if ( isset( $link['label'] ) && 'My Listings' === $link['label'] ) {
+				return $links;
+			}
+		}
+
+		$item = array(
+			'label' => __( 'My Listings', 'crucial-crucian-home' ),
+			'url'   => self::listings_url(),
+			'icon'  => 'list',
+		);
+
+		$inserted = array();
+		$placed   = false;
+		foreach ( $links as $link ) {
+			$inserted[] = $link;
+			if ( ! $placed && isset( $link['label'] ) && 'Bookmarks' === $link['label'] ) {
+				$inserted[] = $item;
+				$placed     = true;
+			}
+		}
+		if ( ! $placed ) {
+			$inserted[] = $item;
+		}
+
+		return $inserted;
+	}
+
+	/**
+	 * Add My Listings to the profile sidebar You group.
+	 *
+	 * @param array<int, array<string, mixed>> $items Rail items.
+	 * @param string                           $hub   Current hub slug.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function rail_listings_link( $items, $hub = '' ) {
+		unset( $hub );
+		if ( ! is_user_logged_in() || ! is_array( $items ) ) {
+			return $items;
+		}
+
+		foreach ( $items as $item ) {
+			if ( isset( $item['key'] ) && 'my-listings' === $item['key'] ) {
+				return $items;
+			}
+		}
+
+		$url  = self::listings_url();
+		$path = rtrim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+		$request = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
+		$current = rtrim( (string) wp_parse_url( $request, PHP_URL_PATH ), '/' );
+
+		$listing_item = array(
+			'key'    => 'my-listings',
+			'label'  => __( 'My Listings', 'crucial-crucian-home' ),
+			'url'    => $url,
+			'icon'   => 'list',
+			'show'   => true,
+			'active' => '' !== $path && $path === $current,
+			'group'  => 'you',
+			'order'  => 221,
+		);
+
+		$inserted = array();
+		$placed   = false;
+		foreach ( $items as $item ) {
+			$inserted[] = $item;
+			if ( ! $placed && isset( $item['key'] ) && 'bookmarks' === $item['key'] ) {
+				$inserted[] = $listing_item;
+				$placed     = true;
+			}
+		}
+		if ( ! $placed ) {
+			$inserted[] = $listing_item;
+		}
+
+		return $inserted;
 	}
 
 	/**
