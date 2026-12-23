@@ -153,6 +153,11 @@ body.cc-cruise-event .evnm-page:has(> .cc-cruise-port) {
 	align-items: start !important;
 }
 
+.cc-cruise-port {
+	position: sticky;
+	top: 138px;
+}
+
 .cc-cruise-port--media {
 	position: static;
 }
@@ -166,9 +171,10 @@ body.cc-cruise-event .evnm-page:has(> .cc-cruise-port) {
 	aspect-ratio: 1 / 1;
 }
 
-.cc-cruise-port {
-	position: sticky;
-	top: 138px;
+body.cc-cruise-event .evnm-ticket-host,
+body.cc-cruise-event .evnm-single-event__going,
+body.cc-cruise-event .evnm-single-event__dock {
+	display: none !important;
 }
 
 .cc-cruise-port__card {

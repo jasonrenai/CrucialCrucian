@@ -71,3 +71,22 @@ function cc_cruise_port_for_venue( $venue_id ) {
 	}
 	return null;
 }
+
+/**
+ * Event settings with registration turned off.
+ *
+ * @param string|null $settings Stored settings JSON.
+ * @return string
+ */
+function cc_cruise_settings_without_rsvp( $settings ) {
+	$data = json_decode( (string) $settings, true );
+	if ( ! is_array( $data ) ) {
+		$data = array();
+	}
+	if ( isset( $data['registration_mode'] ) && 'none' === $data['registration_mode'] ) {
+		return (string) $settings;
+	}
+	$data['registration_mode'] = 'none';
+	$encoded                   = json_encode( $data );
+	return is_string( $encoded ) ? $encoded : '{"registration_mode":"none"}';
+}

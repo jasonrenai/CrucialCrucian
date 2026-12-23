@@ -26,6 +26,34 @@ class CC_Cruise {
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'document_title' ), 20 );
 		add_filter( 'rank_math/frontend/title', array( __CLASS__, 'document_title' ), 20 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'assets' ), 150 );
+		add_action( 'init', array( __CLASS__, 'disable_cruise_rsvp' ), 40 );
+	}
+
+	/**
+	 * Cruise ship calls are port schedules, so they take no RSVP.
+	 *
+	 * @return void
+	 */
+	public static function disable_cruise_rsvp() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'evnm_events';
+		$rows  = $wpdb->get_results( "SELECT id, settings FROM {$table} WHERE excerpt LIKE 'port-call:%' AND ( settings IS NULL OR settings NOT LIKE '%\"registration_mode\":\"none\"%' )" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( ! is_array( $rows ) ) {
+			return;
+		}
+		foreach ( $rows as $row ) {
+			$next = cc_cruise_settings_without_rsvp( $row->settings );
+			if ( $next === (string) $row->settings ) {
+				continue;
+			}
+			$wpdb->update(
+				$table,
+				array( 'settings' => $next ),
+				array( 'id' => (int) $row->id ),
+				array( '%s' ),
+				array( '%d' )
+			);
+		}
 	}
 
 	/**
