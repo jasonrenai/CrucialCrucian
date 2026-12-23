@@ -155,6 +155,47 @@ body > footer:has(#cc-site-footer) {
 	margin: 0;
 }
 
+.cc-foot__legal-start {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 16px;
+}
+
+.cc-foot__social {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+#cc-site-footer .cc-foot__social-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	color: #1A7A86 !important;
+	background: transparent;
+}
+
+#cc-site-footer .cc-foot__social-link:hover,
+#cc-site-footer .cc-foot__social-link:focus-visible {
+	color: #156872 !important;
+	background: rgba(26, 122, 134, 0.1);
+}
+
+#cc-site-footer .cc-foot__social-link:focus-visible {
+	outline: 2px solid #1A7A86;
+	outline-offset: 2px;
+}
+
+.cc-foot__social-icon {
+	display: block;
+	width: 20px;
+	height: 20px;
+}
+
 .cc-foot__spokencode {
 	display: inline-flex;
 	align-items: center;
