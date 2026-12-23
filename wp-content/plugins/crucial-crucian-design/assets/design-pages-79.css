@@ -3899,8 +3899,9 @@ body.cc-directory-archive:not(.listora-term-archive) .listora-search__toggle-btn
 body.cc-directory-archive:not(.listora-term-archive) .listora-search__filters-panel {
 	grid-column: 1 / -1 !important;
 	grid-row: 2 !important;
-	width: 100% !important;
-	margin: 0 !important;
+	width: calc(100% + 48px) !important;
+	max-width: none !important;
+	margin: 0 -48px 0 0 !important;
 }
 
 body.cc-directory-archive:not(.listora-term-archive) .listora-search__radius,
@@ -3933,6 +3934,8 @@ body.cc-directory-archive:not(.listora-term-archive) .listora-search__loading-ba
 
 	body.cc-directory-archive:not(.listora-term-archive) .listora-search__filters-panel {
 		grid-row: 3 !important;
+		width: 100% !important;
+		margin: 0 !important;
 	}
 
 	body.cc-directory-archive:not(.listora-term-archive) .listora-grid-wrapper {

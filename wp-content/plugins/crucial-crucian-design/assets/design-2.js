@@ -352,8 +352,16 @@
 			tidyListingSort();
 			markCurrentNav();
 		});
-		exploreWatch.observe(document.documentElement, { childList: true, subtree: true });
+		exploreWatch.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-expanded'] });
 	}
+	document.addEventListener('click', function (event) {
+		if (!event.target.closest('.listora-search__toggle-btn, .listora-search__type-tab, .listora-search__filters-panel')) {
+			return;
+		}
+		window.setTimeout(alignSortWithTags, 0);
+		window.setTimeout(alignSortWithTags, 80);
+		window.setTimeout(alignSortWithTags, 240);
+	});
 		window.addEventListener('resize', function () {
 		reorderArchiveMap();
 		window.setTimeout(alignPhoneScrollers, 0);
