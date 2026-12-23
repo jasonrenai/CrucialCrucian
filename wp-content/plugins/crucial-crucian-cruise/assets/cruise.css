@@ -1,0 +1,243 @@
+body.cc-cruise-ship-archive .listora-search,
+body.cc-cruise-ship-archive .listora-map-wrapper,
+body.cc-cruise-ship-archive .listora-grid-wrapper,
+body.cc-cruise-ship-archive .listora-card,
+body.cc-cruise-ship-archive .listora-term-archive {
+	display: none !important;
+}
+
+.cc-cruise {
+	margin: 8px 0 40px;
+}
+
+.cc-cruise__title {
+	margin: 0 0 16px;
+	color: #153045;
+	font-size: 32px;
+	line-height: 1.2;
+}
+
+.cc-cruise__filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 16px;
+}
+
+.cc-cruise__filter {
+	display: inline-flex;
+	align-items: center;
+	padding: 8px 14px;
+	border: 1px solid #d5d5d5;
+	border-radius: 999px;
+	background: #fff;
+	color: #153045;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.cc-cruise__filter.is-current {
+	border-color: #153045;
+	background: #153045;
+	color: #fff;
+}
+
+.cc-cruise__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 16px;
+}
+
+.cc-cruise__count,
+.cc-cruise__empty {
+	margin: 0;
+	color: #555;
+}
+
+.cc-cruise__months {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.cc-cruise__months a {
+	font-weight: 600;
+	color: #153045;
+}
+
+.cc-cruise__calendar {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	border-top: 1px solid #e0d8cc;
+	border-left: 1px solid #e0d8cc;
+	background: #fff;
+}
+
+.cc-cruise__weekday,
+.cc-cruise__day {
+	min-width: 0;
+	border-right: 1px solid #e0d8cc;
+	border-bottom: 1px solid #e0d8cc;
+}
+
+.cc-cruise__weekday {
+	padding: 8px 10px;
+	color: #153045;
+	font-size: 13px;
+	font-weight: 700;
+	background: #f7f1e6;
+}
+
+.cc-cruise__day {
+	min-height: 132px;
+	padding: 8px;
+	background: #fff;
+}
+
+.cc-cruise__day.is-empty {
+	background: #faf7f2;
+}
+
+.cc-cruise__day.is-today {
+	background: #f4faf8;
+}
+
+.cc-cruise__date {
+	display: block;
+	margin: 0 0 6px;
+	color: #153045;
+	font-weight: 700;
+}
+
+.cc-cruise__call {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	margin: 0 0 6px;
+	padding: 6px 7px;
+	border-radius: 8px;
+	background: #f7f1e6;
+	color: inherit;
+	text-decoration: none;
+}
+
+.cc-cruise__time {
+	color: #3d5160;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.cc-cruise__name {
+	color: #153045;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.25;
+}
+
+.cc-cruise__port {
+	color: #555;
+	font-size: 12px;
+}
+
+.cc-cruise__agenda {
+	display: none;
+}
+
+body.cc-cruise-event .evnm-page {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 340px) !important;
+	gap: 28px !important;
+	align-items: start !important;
+}
+
+.cc-cruise-port {
+	position: sticky;
+	top: 138px;
+}
+
+.cc-cruise-port__card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid #e4dccf;
+	border-radius: 16px;
+	background: #fff;
+	color: inherit;
+	text-decoration: none;
+}
+
+.cc-cruise-port__card img {
+	display: block;
+	width: 100%;
+	height: 180px;
+	object-fit: cover;
+}
+
+.cc-cruise-port__kicker,
+.cc-cruise-port__title,
+.cc-cruise-port__place {
+	padding: 0 16px;
+}
+
+.cc-cruise-port__kicker {
+	margin-top: 14px;
+	color: #5c6b76;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.cc-cruise-port__title {
+	margin-top: 4px;
+	color: #153045;
+	font-size: 20px;
+	line-height: 1.25;
+}
+
+.cc-cruise-port__place {
+	margin: 6px 0 16px;
+	color: #555;
+}
+
+@media (max-width: 900px) {
+	.cc-cruise__title {
+		font-size: 26px;
+	}
+
+	.cc-cruise__calendar {
+		display: none;
+	}
+
+	.cc-cruise__agenda {
+		display: block;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.cc-cruise__agenda-day {
+		margin: 0 0 18px;
+	}
+
+	.cc-cruise__agenda-day h2 {
+		margin: 0 0 8px;
+		color: #153045;
+		font-size: 18px;
+	}
+
+	.cc-cruise__agenda .cc-cruise__call {
+		padding: 10px 12px;
+	}
+
+	body.cc-cruise-event .evnm-page {
+		grid-template-columns: 1fr !important;
+	}
+
+	.cc-cruise-port {
+		position: static;
+	}
+}
