@@ -128,9 +128,11 @@
 		if (!pre || !foot || !foot.parentNode) {
 			return;
 		}
-		var anchor = ad && ad.parentNode === foot.parentNode ? ad : foot;
-		if (pre.nextElementSibling !== anchor) {
-			anchor.parentNode.insertBefore(pre, anchor);
+		if (pre.parentNode !== foot.parentNode || pre.nextElementSibling !== foot) {
+			foot.parentNode.insertBefore(pre, foot);
+		}
+		if (ad && ad.parentNode === foot.parentNode && ad.nextElementSibling !== pre) {
+			foot.parentNode.insertBefore(ad, pre);
 		}
 	}
 

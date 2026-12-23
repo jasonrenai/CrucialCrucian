@@ -54,8 +54,8 @@ body.home [id^="cc-home-row-"] {
 
 body.home #cc-home-feature {
 	display: grid !important;
-	grid-template-columns: 1fr;
-	gap: 20px;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 16px;
 	align-items: stretch;
 	width: 100%;
 	margin: 0 0 28px;
@@ -77,9 +77,9 @@ body.home #cc-home-feature .cc-annual-banner {
 }
 
 body.home #cc-home-feature #cc-home-activity {
-	width: calc(100% - 80px);
-	margin-left: 40px;
-	margin-right: 40px;
+	width: 100%;
+	margin-left: 0;
+	margin-right: 0;
 }
 
 body.home #cc-home-feature #cc-home-activity {
