@@ -190,6 +190,28 @@ body.cc-cruise-event .evnm-single-event__dock {
 	display: none !important;
 }
 
+@container evnm-se (min-width: 960px) {
+	body.cc-cruise-event .evnm-single-event--ticket .evnm-single-event__grid,
+	body.cc-cruise-event .evnm-single-event--ticket .evnm-single-event__grid.evnm-single-event__grid--no-side {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 300px) !important;
+		grid-template-areas: "story rail" !important;
+	}
+
+	body.cc-cruise-event .evnm-single-event--ticket .evnm-single-event__grid > .evnm-single-event__story {
+		grid-area: story !important;
+	}
+
+	body.cc-cruise-event .evnm-single-event--ticket .evnm-single-event__grid > .evnm-single-event__rail {
+		grid-area: rail !important;
+	}
+
+	body.cc-cruise-event .evnm-single-event--ticket ~ .evnm-comments,
+	body.cc-cruise-event .evnm-single-event--ticket .evnm-single-event__more {
+		margin-inline-start: 0 !important;
+		margin-inline-end: calc(300px + var(--evnm-space-3xl, 32px)) !important;
+	}
+}
+
 .cc-cruise-port__card {
 	display: flex;
 	flex-direction: column;
