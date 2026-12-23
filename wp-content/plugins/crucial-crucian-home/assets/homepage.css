@@ -53,9 +53,10 @@ body.home [id^="cc-home-row-"] {
 }
 
 body.home #cc-home-feature {
-	display: grid !important;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-	gap: 16px;
+	display: flex !important;
+	flex-direction: column;
+	grid-template-columns: none;
+	gap: 8px;
 	align-items: stretch;
 	width: 100%;
 	margin: 0 0 28px;
@@ -68,11 +69,13 @@ body.home #cc-home-feature > #cc-home-activity {
 	max-width: none !important;
 	padding: 0 !important;
 	min-width: 0;
+	width: 100%;
 }
 
-body.home #cc-home-feature .cc-annual-banner {
+body.home #cc-home-feature .cc-annual-banner,
+body.home #cc-home-feature .cc-home-event-scroller {
 	width: 100%;
-	height: 460px;
+	height: auto;
 	margin: 0;
 }
 
@@ -80,29 +83,26 @@ body.home #cc-home-feature #cc-home-activity {
 	width: 100%;
 	margin-left: 0;
 	margin-right: 0;
-}
-
-body.home #cc-home-feature #cc-home-activity {
 	display: flex !important;
 	flex-direction: column;
-	height: 460px;
-	padding: 0;
-	overflow: hidden;
+	height: auto;
+	padding: 8px 0 12px;
+	overflow: visible;
 }
 
 body.home #cc-home-feature #cc-home-activity > .wp-block-spectra-container,
 body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
-	padding-left: 0;
-	padding-right: 0;
+	padding-left: 40px;
+	padding-right: 40px;
 }
 
 body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
 	flex: 1 1 auto;
 	min-height: 0;
-	overflow: auto;
+	overflow: visible;
 }
 
 body.home #cc-home-feature #cc-home-activity .cc-activity-card {
@@ -334,6 +334,7 @@ body.home {
 	}
 
 	body.home #cc-home-feature .cc-annual-banner,
+	body.home #cc-home-feature .cc-home-event-scroller,
 	body.home #cc-home-feature #cc-home-activity {
 		height: auto;
 	}
@@ -342,6 +343,16 @@ body.home {
 		width: 100%;
 		margin-left: 0;
 		margin-right: 0;
+	}
+
+	body.home #cc-home-feature #cc-home-activity > .wp-block-spectra-container,
+	body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
+		grid-template-columns: 1fr;
 	}
 
 	body.home .cc-annual-banner {
@@ -530,8 +541,8 @@ body.home .cc-annual-banner {
 
 	body.home #cc-home-feature #cc-home-activity > .wp-block-spectra-container,
 	body.home #cc-home-feature #cc-home-activity .cc-home-activity-list {
-		padding-left: 0;
-		padding-right: 0;
+		padding-left: 16px;
+		padding-right: 16px;
 	}
 }
 
@@ -544,6 +555,7 @@ body.home .cc-annual-banner {
 	}
 
 	body.home #cc-home-feature .cc-annual-banner,
+	body.home #cc-home-feature .cc-home-event-scroller,
 	body.home #cc-home-feature #cc-home-activity {
 		height: auto;
 	}
@@ -553,5 +565,140 @@ body.home .cc-annual-banner {
 		margin-left: 0;
 		margin-right: 0;
 		overflow: visible;
+	}
+}
+
+/* Large homepage event scroller. Cards are banner-sized, with text over the photo. */
+.cc-home-event-scroller {
+	width: 100%;
+	margin: 0;
+	padding: 12px 0 8px;
+	box-sizing: border-box;
+}
+
+.cc-home-event-scroller__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0 0 12px;
+	padding: 0 40px;
+	box-sizing: border-box;
+}
+
+.cc-home-event-scroller__title {
+	margin: 0;
+	font-size: 28px;
+	line-height: 1.2;
+}
+
+.cc-home-event-scroller__track {
+	display: flex;
+	gap: 16px;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scroll-padding-left: 40px;
+	padding: 4px 40px 16px;
+	-webkit-overflow-scrolling: touch;
+}
+
+.cc-home-event-card {
+	flex: 0 0 min(720px, 62vw);
+	width: min(720px, 62vw);
+	height: 460px;
+	margin: 0;
+	padding: 0;
+	scroll-snap-align: start;
+	background: #16324f;
+}
+
+.cc-home-event-card a {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	color: #fff;
+	text-decoration: none;
+	overflow: hidden;
+}
+
+.cc-home-event-card img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.cc-home-event-card__shade {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.15) 58%);
+}
+
+.cc-home-event-card__copy {
+	position: absolute;
+	left: 28px;
+	right: 28px;
+	bottom: 28px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	max-width: 640px;
+}
+
+.cc-home-event-card__kicker {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.cc-home-event-card__title {
+	font-size: 32px;
+	line-height: 1.15;
+	font-weight: 700;
+}
+
+.cc-home-event-card__when {
+	font-size: 18px;
+}
+
+body.home #cc-home-activity .cc-activity-card img,
+body.home #cc-home-activity .cc-activity-card .avatar {
+	width: 72px;
+	height: 72px;
+}
+
+@media (max-width: 700px) {
+	.cc-home-event-scroller__head {
+		padding: 0 16px;
+	}
+
+	.cc-home-event-scroller__track {
+		gap: 12px;
+		scroll-padding-left: 16px;
+		padding: 4px 16px 12px;
+	}
+
+	.cc-home-event-card {
+		flex-basis: calc(100vw - 56px);
+		width: calc(100vw - 56px);
+		height: 320px;
+	}
+
+	.cc-home-event-card__copy {
+		left: 16px;
+		right: 16px;
+		bottom: 18px;
+	}
+
+	.cc-home-event-card__title {
+		font-size: 24px;
+	}
+
+	body.home #cc-home-activity .cc-activity-card img,
+	body.home #cc-home-activity .cc-activity-card .avatar {
+		width: 64px;
+		height: 64px;
 	}
 }

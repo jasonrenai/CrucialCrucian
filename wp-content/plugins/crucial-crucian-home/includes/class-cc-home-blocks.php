@@ -69,7 +69,7 @@ class CC_Home_Blocks {
 				'title'           => 'Annual events',
 				'category'        => 'widgets',
 				'icon'            => 'calendar-alt',
-				'description'     => 'Upcoming annual events from the directory.',
+				'description'     => 'Upcoming pictured events in a large homepage scroller.',
 				'editor_script'   => 'cc-home-blocks',
 				'render_callback' => array( __CLASS__, 'render_annual' ),
 				'supports'        => array(
@@ -146,11 +146,14 @@ class CC_Home_Blocks {
 	}
 
 	/**
-	 * Annual-event banner.
+	 * Homepage event scroller. Replaces the annual-event banner.
 	 *
 	 * @return string
 	 */
 	public static function render_annual() {
+		if ( function_exists( 'cc_home_event_scroller' ) ) {
+			return (string) cc_home_event_scroller();
+		}
 		if ( ! function_exists( 'cc_annual_event_banner' ) ) {
 			return '';
 		}
