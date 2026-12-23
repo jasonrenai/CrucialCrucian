@@ -45,7 +45,8 @@ $source = '<section class="port-ship-calls">'
 	. '</ul>'
 	. '</section>';
 
-$grouped = CC_Listing_Page::group_port_ship_calls( '<div>' . $source . '</div>' );
+$with_css = '<style>.port-ship-calls__day{margin:0}</style><div>' . $source . '</div>';
+$grouped  = CC_Listing_Page::group_port_ship_calls( $with_css );
 
 cc_listing_assert( 'times are removed', false === strpos( $grouped, '8:00 am' ) && false === strpos( $grouped, 'AST' ) );
 cc_listing_assert( 'atlantic note is removed', false === strpos( $grouped, 'Times are Atlantic' ) );
@@ -54,6 +55,7 @@ cc_listing_assert( 'shared date is grouped once', 1 === substr_count( $grouped, 
 cc_listing_assert( 'same-day ships stay together', false !== strpos( $grouped, 'Harmony of the Seas at Crown Bay' ) && false !== strpos( $grouped, 'Adventure of the Seas at Crown Bay' ) );
 cc_listing_assert( 'ship links stay', false !== strpos( $grouped, 'https://example.test/event/harmony/' ) );
 cc_listing_assert( 'already grouped html is unchanged', $grouped === CC_Listing_Page::group_port_ship_calls( $grouped ) );
+cc_listing_assert( 'css class names do not skip grouping', false !== strpos( $grouped, '<div class="port-ship-calls__day">' ) );
 
 $cancelled = '<section class="port-ship-calls"><h2>Ship calls</h2><ul>'
 	. '<li><a href="https://example.test/event/cancelled/">19 Nov 2026, 8:00 am–6:00 pm AST · RHAPSODY/SEAS at Frederiksted Pier (cancelled)</a></li>'

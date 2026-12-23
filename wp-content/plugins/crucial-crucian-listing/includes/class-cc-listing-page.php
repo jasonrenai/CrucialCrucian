@@ -207,7 +207,7 @@ class CC_Listing_Page {
 		if ( ! is_string( $html ) || false === strpos( $html, 'class="port-ship-calls"' ) ) {
 			return $html;
 		}
-		if ( false !== strpos( $html, 'port-ship-calls__day' ) ) {
+		if ( false !== strpos( $html, '<div class="port-ship-calls__day">' ) ) {
 			return $html;
 		}
 		$grouped = preg_replace_callback(
