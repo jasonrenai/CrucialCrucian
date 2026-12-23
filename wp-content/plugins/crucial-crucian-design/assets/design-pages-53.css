@@ -504,12 +504,18 @@ body.admin-bar #masthead.site-header {
 .single-listora_listing .cc-listing-claim-card,
 .single-listora_listing .listora-detail__claimed-badge {
 	display: flex !important;
-	align-items: center;
+	flex-direction: column !important;
+	align-items: flex-start !important;
 	gap: 8px;
 	margin: 0 0 16px;
 	padding: 12px 0;
 	color: #153045;
 	font-weight: 600;
+}
+
+.single-listora_listing .cc-listing-claim-card .cc-listing-claim {
+	width: auto;
+	max-width: 100%;
 }
 
 .single-listora_listing .listora-detail__main .listora-detail__contact-card,
