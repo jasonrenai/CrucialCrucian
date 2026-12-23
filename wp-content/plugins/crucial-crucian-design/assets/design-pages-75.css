@@ -479,10 +479,10 @@ body.admin-bar #masthead.site-header {
 		grid-column: 2 !important;
 		grid-row: 1 / span 12 !important;
 		position: sticky !important;
-		top: 94px !important;
+		top: 118px !important;
 		width: calc(100% + 15px) !important;
 		max-width: none !important;
-		height: calc(100vh - 94px) !important;
+		height: calc(100vh - 118px) !important;
 		margin: 0 -15px 0 0 !important;
 		border-radius: 0 !important;
 		overflow: hidden !important;
@@ -490,8 +490,8 @@ body.admin-bar #masthead.site-header {
 
 	body.admin-bar.cc-split-map .listora-map-wrapper,
 	body.admin-bar.listora-term-archive--listora_listing_cat .listora-map-wrapper {
-		top: 126px !important;
-		height: calc(100vh - 126px) !important;
+		top: 150px !important;
+		height: calc(100vh - 150px) !important;
 	}
 
 	body.cc-split-map .listora-map,
@@ -557,10 +557,10 @@ body.admin-bar #masthead.site-header {
 	body.cc-events-split .cc-events-map,
 	body.page-id-46575 .cc-events-map {
 		position: sticky !important;
-		top: 94px !important;
+		top: 118px !important;
 		width: calc(100% + 15px) !important;
 		max-width: none !important;
-		height: calc(100vh - 94px) !important;
+		height: calc(100vh - 118px) !important;
 		margin: 0 -15px 0 0 !important;
 		border-radius: 0 !important;
 		overflow: hidden !important;
@@ -570,8 +570,8 @@ body.admin-bar #masthead.site-header {
 	body.admin-bar.page-id-46575 .evnm-page > .cc-events-map,
 	body.admin-bar.cc-events-split .cc-events-map,
 	body.admin-bar.page-id-46575 .cc-events-map {
-		top: 126px !important;
-		height: calc(100vh - 126px) !important;
+		top: 150px !important;
+		height: calc(100vh - 150px) !important;
 	}
 
 	body.cc-events-split .cc-events-map__canvas,
@@ -2768,13 +2768,13 @@ body > footer:has(#cc-site-footer) {
 @media (min-width: 901px) {
 	html body.cc-split-map .entry-content > .listora-map-wrapper.listora-block,
 	html body.listora-term-archive--listora_listing_cat .entry-content > .listora-map-wrapper.listora-block {
-		top: 94px !important;
-		height: calc(100vh - 94px) !important;
+		top: 118px !important;
+		height: calc(100vh - 118px) !important;
 	}
 
 	html body.admin-bar.cc-split-map .entry-content > .listora-map-wrapper.listora-block {
-		top: 126px !important;
-		height: calc(100vh - 126px) !important;
+		top: 150px !important;
+		height: calc(100vh - 150px) !important;
 	}
 }
 
@@ -3162,15 +3162,15 @@ body.single-product .upsells.products li.product .added_to_cart {
 
 	.single-listora_listing .listora-detail__sidebar {
 		position: sticky !important;
-		top: 94px !important;
+		top: 118px !important;
 		align-self: start !important;
-		max-height: calc(100vh - 110px) !important;
+		max-height: calc(100vh - 134px) !important;
 		overflow: auto !important;
 	}
 
 	body.admin-bar.single-listora_listing .listora-detail__sidebar {
-		top: 126px !important;
-		max-height: calc(100vh - 142px) !important;
+		top: 150px !important;
+		max-height: calc(100vh - 166px) !important;
 	}
 
 	body.cc-header-collapsed.single-listora_listing .listora-detail__sidebar {
