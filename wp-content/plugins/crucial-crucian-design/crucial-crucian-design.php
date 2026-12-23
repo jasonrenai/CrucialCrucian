@@ -3,7 +3,7 @@
  * Plugin Name: Crucial Crucian Design
  * Plugin URI:  https://crucialcrucian.com/
  * Description: Quiet chrome, picture-forward cards, and content-first layouts for the public site.
- * Version:     1.0.127
+ * Version:     1.0.128
  * Author:      Crucial Crucian
  * License:     GPL-2.0-or-later
  * Text Domain: crucial-crucian-design
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CC_DESIGN_VERSION', '1.0.127' );
+define( 'CC_DESIGN_VERSION', '1.0.128' );
 define( 'CC_DESIGN_FILE', __FILE__ );
 define( 'CC_DESIGN_URL', plugin_dir_url( __FILE__ ) );
 
@@ -38,7 +38,7 @@ function cc_design_enqueue() {
 
 	wp_enqueue_style(
 		'cc-design',
-		CC_DESIGN_URL . 'assets/design-pages-83.css',
+		CC_DESIGN_URL . 'assets/design-pages-84.css',
 		array( 'cc-design-fonts' ),
 		CC_DESIGN_VERSION
 	);
