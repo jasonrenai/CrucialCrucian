@@ -144,6 +144,7 @@
 		eventsTitle();
 		alignPhoneScrollers();
 		placePrefooter();
+		window.dispatchEvent(new Event('resize'));
 	}
 
 	document.addEventListener('DOMContentLoaded', run);
