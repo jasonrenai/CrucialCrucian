@@ -5,12 +5,12 @@ body .wbam-placement.wbam-placement-header:not(.wbam-placement-sticky) {
 	box-sizing: border-box;
 	margin: 0;
 	padding: 8px 12px 4px;
-	background: #f7f7f5;
+	background: #F4F7F6;
 	text-align: center;
 }
 
 .cc-ads-header-slot {
-	background: #f7f7f5;
+	background: #F4F7F6;
 	text-align: center;
 	padding-top: 4px;
 }
@@ -72,8 +72,9 @@ body .wbam-placement.wbam-placement-header:not(.wbam-placement-sticky) {
 .cc-ads-footer-slot {
 	width: 100%;
 	box-sizing: border-box;
-	margin: 24px 0 0;
-	padding: 8px 12px;
+	margin: 0;
+	padding: 16px 12px;
+	background: #03161A;
 	text-align: center;
 }
 

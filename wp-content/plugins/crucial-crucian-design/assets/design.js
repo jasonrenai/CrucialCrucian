@@ -121,6 +121,19 @@
 		});
 	}
 
+	function placePrefooter() {
+		var pre = document.getElementById('cc-prefooter');
+		var foot = document.getElementById('cc-site-footer');
+		var ad = document.querySelector('.cc-ads-footer-slot');
+		if (!pre || !foot || !foot.parentNode) {
+			return;
+		}
+		var anchor = ad && ad.parentNode === foot.parentNode ? ad : foot;
+		if (pre.nextElementSibling !== anchor) {
+			anchor.parentNode.insertBefore(pre, anchor);
+		}
+	}
+
 	function run() {
 		reorderArchiveMap();
 		fillListingMain();
@@ -128,6 +141,7 @@
 		hideEmptyAuthor();
 		eventsTitle();
 		alignPhoneScrollers();
+		placePrefooter();
 	}
 
 	document.addEventListener('DOMContentLoaded', run);
@@ -135,6 +149,9 @@
 		run();
 		window.setTimeout(alignPhoneScrollers, 50);
 		window.setTimeout(alignPhoneScrollers, 300);
+		window.setTimeout(placePrefooter, 50);
+		window.setTimeout(placePrefooter, 300);
+		window.setTimeout(placePrefooter, 800);
 	});
 	window.addEventListener('resize', function () {
 		reorderArchiveMap();
