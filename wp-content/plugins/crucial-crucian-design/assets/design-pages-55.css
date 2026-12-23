@@ -3089,4 +3089,9 @@ body.single-product .upsells.products li.product .added_to_cart {
 		top: var(--cc-map-top, 66px) !important;
 		max-height: calc(100vh - var(--cc-map-top, 66px) - 16px) !important;
 	}
+
+	.single-listora_listing .listora-detail__content > .cc-related-rows,
+	.single-listora_listing .listora-detail__content > .cc-listing-rows {
+		grid-column: 1 / -1 !important;
+	}
 }
