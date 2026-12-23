@@ -2892,8 +2892,8 @@ body.page-id-46575:has(.evnm-single-event) .evnm-single-event {
 	margin-right: auto !important;
 }
 
-body.cc-cruise-event .evnm-page,
-body.page-id-46575.cc-cruise-event .evnm-page {
+body.cc-cruise-event .evnm-page:has(> .cc-cruise-port),
+body.page-id-46575.cc-cruise-event .evnm-page:has(> .cc-cruise-port) {
 	display: grid !important;
 	grid-template-columns: minmax(0, 1fr) minmax(280px, 340px) !important;
 	gap: 28px !important;
@@ -2907,8 +2907,8 @@ body.cc-cruise-event .evnm-single-event {
 }
 
 @media (max-width: 900px) {
-	body.cc-cruise-event .evnm-page,
-	body.page-id-46575.cc-cruise-event .evnm-page {
+	body.cc-cruise-event .evnm-page:has(> .cc-cruise-port),
+	body.page-id-46575.cc-cruise-event .evnm-page:has(> .cc-cruise-port) {
 		grid-template-columns: 1fr !important;
 	}
 }

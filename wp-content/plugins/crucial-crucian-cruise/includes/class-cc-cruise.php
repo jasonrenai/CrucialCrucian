@@ -113,7 +113,7 @@ class CC_Cruise {
 	}
 
 	/**
-	 * Put the matching port listing beside a cruise ship event.
+	 * Put the matching port listing in place of a cruise event's blank image.
 	 *
 	 * @param string $html  Block HTML.
 	 * @param array  $block Block data.
@@ -127,6 +127,20 @@ class CC_Cruise {
 		$call = self::current_call();
 		if ( ! $call ) {
 			return $html;
+		}
+		$port = self::port_listing_html( $call, true );
+		if ( '' === $port ) {
+			return $html;
+		}
+		$replaced = preg_replace(
+			'#<div class="evnm-single-event__media[^"]*evnm-single-event__media--plate"[^>]*>.*?</div>#s',
+			$port,
+			$html,
+			1,
+			$count
+		);
+		if ( $count && is_string( $replaced ) ) {
+			return $replaced;
 		}
 		return $html . self::port_listing_html( $call );
 	}
@@ -500,10 +514,11 @@ class CC_Cruise {
 	/**
 	 * Port listing card for the event's dock.
 	 *
-	 * @param object $call Event row.
+	 * @param object $call  Event row.
+	 * @param bool   $media Whether the card replaces the event image placeholder.
 	 * @return string
 	 */
-	private static function port_listing_html( $call ) {
+	private static function port_listing_html( $call, $media = false ) {
 		$port = cc_cruise_port_for_venue( (int) $call->venue_id );
 		if ( ! $port ) {
 			return '';
@@ -517,7 +532,7 @@ class CC_Cruise {
 		$image = get_the_post_thumbnail_url( $listing_id, 'medium_large' );
 		ob_start();
 		?>
-		<aside class="cc-cruise-port" aria-label="<?php esc_attr_e( 'Port listing', 'crucial-crucian-cruise' ); ?>">
+		<aside class="cc-cruise-port<?php echo $media ? ' cc-cruise-port--media' : ''; ?>" aria-label="<?php esc_attr_e( 'Port listing', 'crucial-crucian-cruise' ); ?>">
 			<a class="cc-cruise-port__card" href="<?php echo esc_url( $url ); ?>">
 				<?php if ( $image ) : ?>
 					<img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( get_the_title( $listing_id ) ); ?>">
