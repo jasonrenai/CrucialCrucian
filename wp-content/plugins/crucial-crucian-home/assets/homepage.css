@@ -283,12 +283,13 @@ body.home #cc-home-activity .cc-home-activity-list {
 }
 
 body.home {
-	--cc-archive-card: calc(175px + (100vw - 1024px) * 0.19);
+	/* Match the 4-column listing archive cards beside the map. */
+	--cc-archive-card: calc((100vw - 90px - max(320px, 42vw)) / 4);
 }
 
 @media (max-width: 900px) {
 	body.home {
-		--cc-archive-card: calc(235px + (100vw - 768px) * 0.333);
+		--cc-archive-card: calc((100vw - 47px) / 2);
 	}
 }
 
