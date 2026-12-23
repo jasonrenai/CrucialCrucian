@@ -3315,6 +3315,7 @@ button[type="submit"]:not(.cc-home-row__btn):not(.spectra-pro-form-input-field__
 .wp-block-woocommerce-cart .wc-block-cart__submit-button,
 .bn-btn--primary,
 .bn-btn.bn-btn--primary,
+.bn-btn[data-variant="primary"],
 .bn-auth button[type="submit"],
 .bn-composer__submit,
 body.page .cc-form button,
@@ -3391,7 +3392,19 @@ a.listora-btn {
 	border-color: #1A7A86;
 }
 
+body .listora-btn--secondary,
 body .listora-btn--ghost,
-body .listora-favorite-btn {
+body .listora-favorite-btn,
+body .listora-search__filters-toggle {
 	color: #1A7A86 !important;
+}
+
+body .listora-search__type-tab.is-active,
+body .listora-search__filter-count {
+	color: #1A7A86 !important;
+}
+
+body .listora-search__filter-count {
+	background: #1A7A86 !important;
+	color: #fff !important;
 }
