@@ -88,6 +88,7 @@ class CC_Ads {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'admin_assets' ) );
 
 		add_filter( 'wbam_ads_for_placement', array( $this, 'limit_content_to_posts' ), 20, 2 );
 		add_filter( 'wbam_show_ad_label', '__return_false' );
@@ -120,6 +121,8 @@ class CC_Ads {
 
 		add_action( 'wbam_advertiser_registered', array( $this, 'activate_advertiser' ), 20, 2 );
 		add_filter( 'the_content', array( $this, 'funnel_panel' ), 8 );
+		add_shortcode( 'cc_ad_packages', array( $this, 'packages_shortcode' ) );
+		add_filter( 'the_content', array( $this, 'advertise_packages' ), 12 );
 	}
 
 	/**
@@ -164,6 +167,10 @@ class CC_Ads {
 				'article' => array(),
 				'event'   => array(),
 			),
+			'house_image_id' => 0,
+			'house_ad_text'  => 'Native Flow Demo',
+			'house_ad_detail'=> 'St. Croix',
+			'house_title'    => 'Native Flow Demo',
 		);
 	}
 
@@ -338,7 +345,42 @@ class CC_Ads {
 			}
 		}
 
+		$image_id = isset( $input['house_image_id'] ) ? absint( $input['house_image_id'] ) : 0;
+		if ( $image_id && ! wp_attachment_is_image( $image_id ) ) {
+			$image_id = 0;
+		}
+		$out['house_image_id']  = $image_id;
+		$out['house_ad_text']   = isset( $input['house_ad_text'] ) ? sanitize_text_field( (string) $input['house_ad_text'] ) : $defaults['house_ad_text'];
+		$out['house_ad_detail'] = isset( $input['house_ad_detail'] ) ? sanitize_text_field( (string) $input['house_ad_detail'] ) : $defaults['house_ad_detail'];
+		$out['house_title']     = isset( $input['house_title'] ) ? sanitize_text_field( (string) $input['house_title'] ) : $defaults['house_title'];
+
 		return $out;
+	}
+
+	/**
+	 * Media picker for the house ad background.
+	 *
+	 * @param string $hook Current admin page.
+	 */
+	public function admin_assets( $hook ) {
+		if ( 'settings_page_crucial-crucian-ads' !== $hook ) {
+			return;
+		}
+		wp_enqueue_media();
+		wp_enqueue_script(
+			'crucial-crucian-ads-settings',
+			plugins_url( 'assets/admin-settings.js', CC_ADS_FILE ),
+			array( 'jquery' ),
+			CC_ADS_VERSION,
+			true
+		);
+		wp_localize_script(
+			'crucial-crucian-ads-settings',
+			'ccAdsSettings',
+			array(
+				'defaultImage' => plugins_url( 'assets/house-ad-background.png', CC_ADS_FILE ),
+			)
+		);
 	}
 
 	/**
@@ -355,6 +397,44 @@ class CC_Ads {
 			<p><?php esc_html_e( 'Feed settings control the BuddyNext activity feed. Archive settings control listings, events, articles, and status updates. A category that is unchecked shows no archive ads.', 'crucial-crucian-ads' ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'cc_ads_settings_group' ); ?>
+				<h2><?php esc_html_e( 'House ad', 'crucial-crucian-ads' ); ?></h2>
+				<p><?php esc_html_e( 'These fields control the Native Flow house ad card: the background image, the text on the image, and the title under the card.', 'crucial-crucian-ads' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Background image', 'crucial-crucian-ads' ); ?></th>
+						<td>
+							<?php
+							$preview = $this->house_background_url( $settings );
+							?>
+							<img id="cc-ads-house-preview" src="<?php echo esc_url( $preview ); ?>" alt="" style="display:block;width:160px;height:160px;object-fit:cover;border:1px solid #dcdcde;border-radius:8px;margin-bottom:8px;" />
+							<input type="hidden" name="<?php echo esc_attr( self::OPTION ); ?>[house_image_id]" id="cc-ads-house-image-id" value="<?php echo esc_attr( (string) $settings['house_image_id'] ); ?>" />
+							<button type="button" class="button" id="cc-ads-house-image-select"><?php esc_html_e( 'Select image', 'crucial-crucian-ads' ); ?></button>
+							<button type="button" class="button" id="cc-ads-house-image-clear"><?php esc_html_e( 'Use default image', 'crucial-crucian-ads' ); ?></button>
+							<p class="description"><?php esc_html_e( 'Shown behind the ad text on native house ad cards.', 'crucial-crucian-ads' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="cc-ads-house-ad-text"><?php esc_html_e( 'Ad text', 'crucial-crucian-ads' ); ?></label></th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[house_ad_text]" id="cc-ads-house-ad-text" type="text" class="regular-text" value="<?php echo esc_attr( $settings['house_ad_text'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Main line drawn on the background image.', 'crucial-crucian-ads' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="cc-ads-house-ad-detail"><?php esc_html_e( 'Ad supporting text', 'crucial-crucian-ads' ); ?></label></th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[house_ad_detail]" id="cc-ads-house-ad-detail" type="text" class="regular-text" value="<?php echo esc_attr( $settings['house_ad_detail'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Smaller line under the ad text, such as a place name.', 'crucial-crucian-ads' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="cc-ads-house-title"><?php esc_html_e( 'Title text', 'crucial-crucian-ads' ); ?></label></th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[house_title]" id="cc-ads-house-title" type="text" class="regular-text" value="<?php echo esc_attr( $settings['house_title'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Title shown under the house ad card.', 'crucial-crucian-ads' ); ?></p>
+						</td>
+					</tr>
+				</table>
 				<h2><?php esc_html_e( 'Activity feed', 'crucial-crucian-ads' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
@@ -699,6 +779,10 @@ class CC_Ads {
 	 * @return bool
 	 */
 	private function is_article_archive( $query ) {
+		// Rank Math walks the main query while printing head tags. An ad echoed there lands above the header.
+		if ( ! did_action( 'wp_head' ) || doing_action( 'wp_head' ) ) {
+			return false;
+		}
 		if ( ! $query instanceof \WP_Query || ! $query->is_main_query() || is_singular() ) {
 			return false;
 		}
@@ -1020,7 +1104,7 @@ class CC_Ads {
 			return $content;
 		}
 
-		$packages = $this->package_lines();
+		$packages = $this->packages_html();
 		$start    = esc_url( add_query_arg( 'start', '1', get_permalink() ) );
 
 		ob_start();
@@ -1033,13 +1117,7 @@ class CC_Ads {
 				<li><?php esc_html_e( 'Buy a package from the wallet.', 'crucial-crucian-ads' ); ?></li>
 				<li><?php esc_html_e( 'Upload an image ad. It goes live after approval.', 'crucial-crucian-ads' ); ?></li>
 			</ol>
-			<?php if ( $packages ) : ?>
-				<ul class="cc-ads-funnel__prices">
-					<?php foreach ( $packages as $line ) : ?>
-						<li><?php echo esc_html( $line ); ?></li>
-					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
+			<?php echo $packages; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- packages_html() returns escaped markup. ?>
 			<p><a class="cc-ads-funnel__start" href="<?php echo esc_url( $start ); ?>"><?php esc_html_e( 'Start advertising', 'crucial-crucian-ads' ); ?></a></p>
 		</div>
 		<?php
@@ -1047,11 +1125,70 @@ class CC_Ads {
 	}
 
 	/**
-	 * Package lines from the live package list. Prices are not changed here.
+	 * Shortcode for the live package list.
 	 *
-	 * @return string[]
+	 * @return string
 	 */
-	private function package_lines() {
+	public function packages_shortcode() {
+		return $this->packages_html();
+	}
+
+	/**
+	 * Keep the Advertise page package list tied to the live packages.
+	 *
+	 * @param string $content Page content.
+	 * @return string
+	 */
+	public function advertise_packages( $content ) {
+		if ( ! is_page( 'advertise' ) || ! in_the_loop() || ! is_main_query() ) {
+			return $content;
+		}
+
+		$html = $this->packages_html();
+		if ( '' === $html || false !== strpos( $content, 'cc-ad-packages' ) ) {
+			return $content;
+		}
+
+		$replaced = preg_replace( '#<h2>\s*Packages\s*</h2>\s*<ul>.*?</ul>#is', '<h2>Packages</h2>' . $html, $content, 1, $count );
+		if ( $count && is_string( $replaced ) ) {
+			return $replaced;
+		}
+
+		return $content;
+	}
+
+	/**
+	 * Active packages as short stacks. Prices come from WB Ad Manager.
+	 *
+	 * @return string
+	 */
+	private function packages_html() {
+		$packages = $this->active_packages();
+		if ( ! $packages ) {
+			return '';
+		}
+
+		ob_start();
+		echo '<div class="cc-ad-packages">';
+		foreach ( $packages as $package ) {
+			$detail = $this->package_detail( $package );
+			echo '<div class="cc-ad-package">';
+			echo '<p class="cc-ad-package__price"><strong>' . esc_html( $package['name'] ) . '</strong> · ' . esc_html( $package['price'] ) . '</p>';
+			if ( '' !== $detail ) {
+				echo '<p class="cc-ad-package__detail">' . esc_html( $detail ) . '</p>';
+			}
+			echo '</div>';
+		}
+		echo '</div>';
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Facts for each active package.
+	 *
+	 * @return array<int,array{name:string,price:string,impressions:string,duration:string}>
+	 */
+	private function active_packages() {
 		if ( ! class_exists( '\WBAM_Pro\Modules\Packages\Package_Manager' ) ) {
 			return array();
 		}
@@ -1059,21 +1196,73 @@ class CC_Ads {
 		if ( ! method_exists( $manager, 'get_active_packages' ) ) {
 			return array();
 		}
-		$packages = $manager->get_active_packages();
-		$lines    = array();
-		foreach ( (array) $packages as $package ) {
+
+		$packages = array();
+		foreach ( (array) $manager->get_active_packages() as $package ) {
 			if ( ! is_object( $package ) ) {
 				continue;
 			}
-			$name = isset( $package->name ) ? (string) $package->name : '';
-			if ( isset( $package->pricing_model ) && 'cpc' === $package->pricing_model ) {
-				$lines[] = sprintf( '%s: $%s per click', $name, number_format( (float) $package->price_per_unit, 2 ) );
+			$name = isset( $package->name ) ? trim( (string) $package->name ) : '';
+			if ( '' === $name ) {
 				continue;
 			}
-			$price = isset( $package->price ) ? (float) $package->price : 0;
-			$lines[] = sprintf( '%s: $%s', $name, number_format( $price, 0 ) );
+
+			$cpc   = isset( $package->pricing_model ) && 'cpc' === $package->pricing_model;
+			$price = $cpc
+				? $this->format_money( isset( $package->price_per_unit ) ? $package->price_per_unit : 0 ) . ' per click'
+				: $this->format_money( isset( $package->price ) ? $package->price : 0 );
+
+			$impressions = '';
+			if ( ! $cpc && isset( $package->impressions_limit ) && (int) $package->impressions_limit > 0 ) {
+				$impressions = number_format_i18n( (int) $package->impressions_limit ) . ' impressions';
+			}
+
+			$duration = '';
+			if ( isset( $package->duration_days ) && (int) $package->duration_days > 0 ) {
+				$days     = (int) $package->duration_days;
+				$duration = sprintf( _n( '%d day', '%d days', $days, 'crucial-crucian-ads' ), $days );
+			}
+
+			$packages[] = array(
+				'name'        => $name,
+				'price'       => $price,
+				'impressions' => $impressions,
+				'duration'    => $duration,
+			);
 		}
-		return $lines;
+
+		return $packages;
+	}
+
+	/**
+	 * Second line of a package stack.
+	 *
+	 * @param array{impressions:string,duration:string} $package Package facts.
+	 * @return string
+	 */
+	private function package_detail( $package ) {
+		$bits = array();
+		if ( '' !== $package['impressions'] ) {
+			$bits[] = $package['impressions'];
+		}
+		if ( '' !== $package['duration'] ) {
+			$bits[] = $package['duration'];
+		}
+		return implode( ' · ', $bits );
+	}
+
+	/**
+	 * Format a package amount. Whole dollars stay whole.
+	 *
+	 * @param mixed $amount Price or per-click rate.
+	 * @return string
+	 */
+	private function format_money( $amount ) {
+		$amount = (float) $amount;
+		if ( abs( $amount - round( $amount ) ) < 0.001 ) {
+			return '$' . number_format_i18n( $amount, 0 );
+		}
+		return '$' . number_format_i18n( $amount, 2 );
 	}
 
 	/**
@@ -1139,22 +1328,43 @@ class CC_Ads {
 	 */
 	private function native_card( $ad, $kind ) {
 		$bits  = $this->creative_bits( $ad );
-		$title = $bits['alt'] ? $bits['alt'] : 'Sponsored';
+		$house = $this->is_house_ad( $ad );
+		$title = $house ? $this->house_title() : ( $bits['alt'] ? $bits['alt'] : 'Sponsored' );
 		$href  = $bits['href'] ? $bits['href'] : '#';
 		$img   = $bits['src'];
 
 		if ( 'article' === $kind ) {
-			$media = $img ? '<a class="entry-media rg-post-thumbnail" href="' . esc_url( $href ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a>' : '';
+			if ( $house ) {
+				$media = '<a class="entry-media rg-post-thumbnail cc-house-ad__link" href="' . esc_url( $href ) . '">' . $this->house_creative_markup() . '</a>';
+			} else {
+				$media = $img ? '<a class="entry-media rg-post-thumbnail" href="' . esc_url( $href ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a>' : '';
+			}
 			return '<article class="wb-grid-view cc-ads-archive-slot cc-native-card cc-native-card--article"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="rg-post-content"><header class="entry-header"><h2 class="entry-title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h2></header></div><div class="cc-native-card__track">' . $ad . '</div></article>';
 		}
 
 		if ( 'feed' === $kind ) {
-			$media = $img ? '<a href="' . esc_url( $href ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a>' : '';
+			if ( $house ) {
+				$media = '<a class="cc-house-ad__link" href="' . esc_url( $href ) . '">' . $this->house_creative_markup() . '</a>';
+			} else {
+				$media = $img ? '<a href="' . esc_url( $href ) . '"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a>' : '';
+			}
 			return '<article class="bn-post-card cc-ads-feed-slot cc-native-card cc-native-card--feed"><span class="cc-ad-tag">Ad</span>' . $media . '<h3 class="cc-native-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3><div class="cc-native-card__track">' . $ad . '</div></article>';
 		}
 
-		$media = $img ? '<div class="listora-card__media"><a class="listora-card__image-link" href="' . esc_url( $href ) . '"><img class="listora-card__image" src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a></div>' : '';
-		return '<article class="listora-card listora-card--standard listora-block cc-ads-archive-slot cc-ads-directory-slot cc-native-card cc-native-card--' . esc_attr( $kind ) . '"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="listora-card__body"><h3 class="listora-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3></div><div class="cc-native-card__track">' . $ad . '</div></article>';
+		if ( $house ) {
+			$media = '<div class="listora-card__media"><a class="listora-card__image-link cc-house-ad__link" href="' . esc_url( $href ) . '">' . $this->house_creative_markup() . '</a></div>';
+		} else {
+			$media = $img ? '<div class="listora-card__media"><a class="listora-card__image-link" href="' . esc_url( $href ) . '"><img class="listora-card__image" src="' . esc_url( $img ) . '" alt="' . esc_attr( $title ) . '" /></a></div>' : '';
+		}
+		$extra = ( 'member' === $kind || 'space' === $kind ) ? ' cc-ads-directory-slot' : '';
+		if ( 'event' === $kind ) {
+			$extra .= ' cc-event-card';
+		}
+		$meta = '';
+		if ( 'listing' === $kind || 'event' === $kind ) {
+			$meta = '<p class="listora-card__location">Sponsored</p>';
+		}
+		return '<article class="listora-card listora-card--standard listora-block cc-ads-archive-slot' . $extra . ' cc-native-card cc-native-card--' . esc_attr( $kind ) . '"><span class="cc-ad-tag">Ad</span>' . $media . '<div class="listora-card__body"><h3 class="listora-card__title"><a href="' . esc_url( $href ) . '">' . esc_html( $title ) . '</a></h3>' . $meta . '</div><div class="cc-native-card__track">' . $ad . '</div></article>';
 	}
 
 	/**
@@ -1177,6 +1387,93 @@ class CC_Ads {
 			$bits['alt'] = html_entity_decode( $match[1], ENT_QUOTES );
 		}
 		return $bits;
+	}
+
+	/**
+	 * Whether this placement is the Native Flow house card.
+	 *
+	 * @param string $html Placement HTML.
+	 * @return bool
+	 */
+	private function is_house_ad( $html ) {
+		if ( preg_match( '/data-ad-id=["\'](\d+)["\']/', $html, $match ) && (int) $match[1] === $this->house_ad_id() ) {
+			return true;
+		}
+		return false !== strpos( $html, 'card-square.png' );
+	}
+
+	/**
+	 * House card ad ID, looked up by title.
+	 *
+	 * @return int
+	 */
+	private function house_ad_id() {
+		static $id = null;
+		if ( null !== $id ) {
+			return $id;
+		}
+		$found = get_posts(
+			array(
+				'post_type'      => 'wbam-ad',
+				'post_status'    => 'publish',
+				'title'          => 'Native Flow Demo card',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+			)
+		);
+		$id = $found ? (int) $found[0] : 0;
+		return $id;
+	}
+
+	/**
+	 * Background image URL for the house card.
+	 *
+	 * @param array<string,mixed>|null $settings Settings, or null to load them.
+	 * @return string
+	 */
+	private function house_background_url( $settings = null ) {
+		$settings = is_array( $settings ) ? $settings : $this->settings();
+		$image_id = isset( $settings['house_image_id'] ) ? (int) $settings['house_image_id'] : 0;
+		if ( $image_id ) {
+			$url = wp_get_attachment_image_url( $image_id, 'full' );
+			if ( $url ) {
+				return $url;
+			}
+		}
+		return plugins_url( 'assets/house-ad-background.png', CC_ADS_FILE );
+	}
+
+	/**
+	 * House card title from settings.
+	 *
+	 * @return string
+	 */
+	private function house_title() {
+		$settings = $this->settings();
+		$title    = isset( $settings['house_title'] ) ? trim( (string) $settings['house_title'] ) : '';
+		return '' !== $title ? $title : 'Sponsored';
+	}
+
+	/**
+	 * House card creative: background image plus editable text.
+	 *
+	 * @return string
+	 */
+	private function house_creative_markup() {
+		$settings = $this->settings();
+		$text     = isset( $settings['house_ad_text'] ) ? (string) $settings['house_ad_text'] : '';
+		$detail   = isset( $settings['house_ad_detail'] ) ? (string) $settings['house_ad_detail'] : '';
+		$label    = trim( $text . ' ' . $detail );
+		$html     = '<span class="cc-house-ad" style="background-image:url(' . esc_url( $this->house_background_url( $settings ) ) . ')" role="img" aria-label="' . esc_attr( $label ? $label : $this->house_title() ) . '">';
+		$html    .= '<span class="cc-house-ad__copy">';
+		if ( '' !== $text ) {
+			$html .= '<span class="cc-house-ad__text">' . esc_html( $text ) . '</span>';
+		}
+		if ( '' !== $detail ) {
+			$html .= '<span class="cc-house-ad__detail">' . esc_html( $detail ) . '</span>';
+		}
+		$html .= '</span></span>';
+		return $html;
 	}
 
 	/**
