@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Crucial Crucian Events
  * Description: Events browse uses the same split map layout as the listing archives.
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author: Crucial Crucian
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CC_EVENTS_VERSION', '1.0.7' );
+define( 'CC_EVENTS_VERSION', '1.0.8' );
 define( 'CC_EVENTS_FILE', __FILE__ );
 define( 'CC_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CC_EVENTS_URL', plugin_dir_url( __FILE__ ) );
@@ -734,3 +734,152 @@ add_action(
 	},
 	140
 );
+
+/**
+ * Eventonomy stores events in a custom table, so Rank Math cannot list them
+ * as a post type. Add published public events to the Rank Math sitemap.
+ *
+ * @param array $providers Rank Math sitemap providers.
+ * @return array
+ */
+function cc_events_register_rank_math_sitemap( $providers ) {
+	if ( ! class_exists( 'CC_Events_Rank_Math_Sitemap_Provider' ) ) {
+		return $providers;
+	}
+	$providers[] = new CC_Events_Rank_Math_Sitemap_Provider();
+	return $providers;
+}
+add_filter( 'rank_math/sitemap/providers', 'cc_events_register_rank_math_sitemap' );
+
+/**
+ * Rank Math sitemap provider for published Eventonomy events.
+ */
+class CC_Events_Rank_Math_Sitemap_Provider {
+
+	/**
+	 * Sitemap type slug. Rank Math serves this as event-sitemap.xml.
+	 *
+	 * @var string
+	 */
+	private $type = 'event';
+
+	/**
+	 * Check if this provider builds the requested sitemap.
+	 *
+	 * @param string $type Sitemap type.
+	 * @return bool
+	 */
+	public function handles_type( $type ) {
+		return $this->type === $type;
+	}
+
+	/**
+	 * Index entries for the event sitemap.
+	 *
+	 * @param int $max_entries URLs per sitemap page.
+	 * @return array
+	 */
+	public function get_index_links( $max_entries ) {
+		$total = $this->count_events();
+		if ( $total < 1 ) {
+			return array();
+		}
+
+		$max_entries = max( 1, (int) $max_entries );
+		$pages       = (int) ceil( $total / $max_entries );
+		$index       = array();
+		$lastmod     = $this->latest_updated();
+
+		for ( $page = 1; $page <= $pages; $page++ ) {
+			$suffix  = ( 1 === $pages ) ? '' : (string) $page;
+			$item    = array(
+				'loc' => \RankMath\Sitemap\Router::get_base_url( $this->type . '-sitemap' . $suffix . '.xml' ),
+			);
+			if ( $lastmod ) {
+				$item['lastmod'] = $lastmod;
+			}
+			$index[] = $item;
+		}
+
+		return $index;
+	}
+
+	/**
+	 * Event URLs for one sitemap page.
+	 *
+	 * @param string $type         Sitemap type.
+	 * @param int    $max_entries  URLs per sitemap page.
+	 * @param int    $current_page Page number.
+	 * @return array
+	 */
+	public function get_sitemap_links( $type, $max_entries, $current_page ) {
+		if ( ! $this->handles_type( $type ) ) {
+			return array();
+		}
+
+		$max_entries  = max( 1, (int) $max_entries );
+		$current_page = max( 1, (int) $current_page );
+		$offset       = ( $current_page - 1 ) * $max_entries;
+		$rows         = $this->get_events( $max_entries, $offset );
+		$links        = array();
+
+		foreach ( $rows as $row ) {
+			$slug = isset( $row->slug ) ? (string) $row->slug : '';
+			if ( '' === $slug ) {
+				continue;
+			}
+			$entry = array(
+				'loc' => home_url( '/event/' . $slug . '/' ),
+			);
+			if ( ! empty( $row->updated_at ) && '0000-00-00 00:00:00' !== $row->updated_at ) {
+				$entry['mod'] = $row->updated_at;
+			}
+			$links[] = $entry;
+		}
+
+		return $links;
+	}
+
+	/**
+	 * Count published public events with a slug.
+	 *
+	 * @return int
+	 */
+	private function count_events() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'evnm_events';
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'published' AND visibility = 'public' AND slug <> ''" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
+	 * Latest event update timestamp.
+	 *
+	 * @return string
+	 */
+	private function latest_updated() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'evnm_events';
+		$value = $wpdb->get_var( "SELECT MAX(updated_at) FROM {$table} WHERE status = 'published' AND visibility = 'public' AND slug <> ''" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * Published public events for one sitemap page.
+	 *
+	 * @param int $limit  Page size.
+	 * @param int $offset Offset.
+	 * @return array
+	 */
+	private function get_events( $limit, $offset ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'evnm_events';
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT slug, updated_at FROM {$table} WHERE status = 'published' AND visibility = 'public' AND slug <> '' ORDER BY id ASC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$limit,
+				$offset
+			)
+		);
+		return is_array( $rows ) ? $rows : array();
+	}
+}

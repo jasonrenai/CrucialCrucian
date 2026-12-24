@@ -1,0 +1,162 @@
+staging listings: 685
+staging events: 915
+production place urls: 139
+production event urls: 201
+production listora listings: 56
+redirects: 672
+matched place listings: 75
+unmatched place listings: 63
+
+MATCHED
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/tipsy-java-shack/	tipsy-java-shack	tipsy-java-shack	exact
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/frontline-bar-food/	frontline-bar-food	frontline-bar-food	exact
+/places/us-virgin-islands/st-croix/christiansted/attractions/point-udall/	point-udall	point-udall	exact
+/places/us-virgin-islands/st-croix/christiansted/attractions/annaly-bay-carambola-tide-pools/	annaly-bay-carambola-tide-pools	annaly-bay-carambola-tide-pools-trailhead	alias
+/places/us-virgin-islands/st-croix/frederiksted/entertainment/tail-end-bar-restaurant-night-club/	tail-end-bar-restaurant-night-club	tail-end-bar-restaurant-night-club	exact
+/places/us-virgin-islands/st-croix/christiansted/shopping/sweet-magnolia-fashion-boutique/	sweet-magnolia-fashion-boutique	sweet-magnolia-fashion-boutique	exact
+/places/us-virgin-islands/st-croix/christiansted/beaches/grapetree-beach/	grapetree-beach	grapetree-beach	exact
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/saman/	saman	saman	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/the-landing-beach-bar-at-cane-bay/	the-landing-beach-bar-at-cane-bay	the-landing-beach-bar-at-cane-bay	exact
+/places/us-virgin-islands/st-thomas/charlotte-amalie-east/services/the-west-indian-company-limited-dock/	the-west-indian-company-limited-dock	west-indian-company-dock	alias
+/places/us-virgin-islands/st-thomas/charlotte-amalie-west/services/the-austin-babe-monsanto-marine-terminal/	the-austin-babe-monsanto-marine-terminal	austin-babe-monsanto-marine-terminal	alias
+/places/us-virgin-islands/st-croix/frederiksted/dining/the-spicy-grill/	the-spicy-grill	the-spicy-grill	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/rosas-booth/	rosas-booth	rosas-booth	exact
+/places/us-virgin-islands/st-croix/christiansted/lodging/hotel-on-the-cay/	hotel-on-the-cay	the-hotel-on-the-cay	alias
+/places/us-virgin-islands/st-croix/christiansted/shopping/southern-saint/	southern-saint	southern-saint-premier-shopping-destination-in-st-croix	alias
+/places/us-virgin-islands/st-croix/christiansted/shopping/cultured-naturals/	cultured-naturals	cultured-naturals-body-care	alias
+/places/us-virgin-islands/st-croix/christiansted/entertainment/levels/	levels	levels	exact
+/places/us-virgin-islands/st-croix/frederiksted/services/us-virgin-islands-economic-development-authority/	us-virgin-islands-economic-development-authority	virgin-islands-economic-development-authority	alias
+/places/us-virgin-islands/st-croix/frederiksted/services/us-virgin-islands-department-of-health/	us-virgin-islands-department-of-health	department-of-health	alias
+/places/us-virgin-islands/st-croix/christiansted/attractions/christiansted-national-historic-site/	christiansted-national-historic-site	christiansted-national-historic-site	exact
+/places/us-virgin-islands/st-croix/christiansted/entertainment/divi-carina-bay-resort-and-casino/	divi-carina-bay-resort-and-casino	carina-bay-all-inclusive-resort-casino	alias
+/places/us-virgin-islands/st-croix/christiansted/entertainment/divi-carina-bay-casino/	divi-carina-bay-casino	carina-bay-all-inclusive-resort-casino	alias
+/places/us-virgin-islands/st-croix/christiansted/shopping/plaza-extra-east/	plaza-extra-east	plaza-extra-east	exact
+/places/us-virgin-islands/st-croix/christiansted/shopping/seaside-market-deli/	seaside-market-deli	seaside-market-deli	exact
+/places/us-virgin-islands/st-croix/christiansted/shopping/trends-boutique/	trends-boutique	trends-boutique	exact
+/places/us-virgin-islands/st-croix/christiansted/shopping/ib-designs/	ib-designs	ib-designs-handcrafted-feel-good-jewelry	alias
+/places/us-virgin-islands/st-croix/christiansted/shopping/sonyas-ltd/	sonyas-ltd	sonya-ltd	alias
+/places/us-virgin-islands/st-croix/christiansted/shopping/crucian-gold/	crucian-gold	crucian-gold	exact
+/places/us-virgin-islands/st-croix/christiansted/shopping/sunny-isle-shopping-center/	sunny-isle-shopping-center	sunny-isle-shopping-center	exact
+/places/us-virgin-islands/st-croix/christiansted/beaches/smugglers-cove-beach/	smugglers-cove-beach	smugglers-cove-beach	exact
+/places/us-virgin-islands/st-croix/christiansted/beaches/jack-a-beach/	jack-a-beach	jacks-bay-beach	alias
+/places/us-virgin-islands/st-croix/christiansted/beaches/isaacs-bay-beach/	isaacs-bay-beach	isaacs-bay-beach	exact
+/places/us-virgin-islands/st-croix/christiansted/beaches/cramer-park-beach/	cramer-park-beach	cramer-park-beach	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/lime-view-bar-restaurant/	lime-view-bar-restaurant	lime-view-bar-restaurant	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/jennos-taste-of-st-croix/	jennos-taste-of-st-croix	jennos-taste-of-st-croix	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/ama-at-cane-bay/	ama-at-cane-bay	ama-at-cane-bay	exact
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/off-the-wall/	off-the-wall	off-the-wall	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/spratnet-beach-bar/	spratnet-beach-bar	spratnet-beach-bar	exact
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/cozy-corner-bar-and-restaurant/	cozy-corner-bar-and-restaurant	cozy-corner-bar-and-restaurant	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/ed/	ed	ed	exact
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/pizza-gusto/	pizza-gusto	pizza-gusto	exact
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/louie-nachos-beach-bar/	louie-nachos-beach-bar	louie-nachos-beach-bar	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/ninas-bar-and-restaurant/	ninas-bar-and-restaurant	ninas-bar-and-restaurant	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/albas-restaurant/	albas-restaurant	albas-restaurant	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/lost-dog-pub/	lost-dog-pub	lost-dog-pub	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/west-yam-yam/	west-yam-yam	west-yam-yam	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/cibone/	cibone	cibone	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/taiguey/	taiguey	taiguey	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/rum-runners/	rum-runners	rum-runners	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/the-mill-boardwalk-bar-brick-oven-pizza/	the-mill-boardwalk-bar-brick-oven-pizza	the-mill-boardwalk-bar-brick-oven-pizza	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/common-cents-pub/	common-cents-pub	common-cents-pub	exact
+/places/us-virgin-islands/st-croix/christiansted/excursions/big-beards-adventure-tours/	big-beards-adventure-tours	big-beards-adventure-tours	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/luncheria-mexican-food/	luncheria-mexican-food	luncheria-mexican-food	exact
+/places/us-virgin-islands/st-croix/christiansted/excursions/caribbean-sea-adventures/	caribbean-sea-adventures	caribbean-sea-adventures	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/singhs-fast-food/	singhs-fast-food	singhs-fast-food	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/turtles-deli/	turtles-deli	turtles-deli	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/pollys-at-the-pier/	pollys-at-the-pier	pollys-at-the-pier	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/sharkeys-bait-stand/	sharkeys-bait-stand	sharkeys-bait-stand	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/brew-stx/	brew-stx	brew-stx	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/jump-up-deli/	jump-up-deli	jump-up-deli	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/virgin-islands-coffee-roaster/	virgin-islands-coffee-roaster	virgin-islands-coffee-roaster	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/cream-co/	cream-co	cream-co	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/shupes-on-the-boardwalk/	shupes-on-the-boardwalk	shupes-on-the-boardwalk	exact
+/places/us-virgin-islands/st-croix/christiansted/entertainment/breakers-roar-tiki-bar/	breakers-roar-tiki-bar	breakers-roar-tiki-bar	exact
+/places/us-virgin-islands/st-croix/frederiksted/dining/six-nine-restaurant-and-bar/	six-nine-restaurant-and-bar	six-nine-restaurant-and-bar	exact
+/places/us-virgin-islands/st-croix/frederiksted/entertainment/tap-deck-bar-billiards/	tap-deck-bar-billiards	tap-deck-bar-billiards	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/carolines-breakfast/	carolines-breakfast	carolines-breakfast	exact
+/places/us-virgin-islands/st-croix/frederiksted/lodging/cottages-by-the-sea/	cottages-by-the-sea	cottages-by-the-sea	exact
+/places/us-virgin-islands/st-croix/frederiksted/lodging/the-fred/	the-fred	the-fred	exact
+/places/us-virgin-islands/st-croix/frederiksted/lodging/sandcastle/	sandcastle	sandcastle-on-the-beach	alias
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/sandy-point-beach/	sandy-point-beach	sandy-point-beach	exact
+/places/us-virgin-islands/st-croix/frederiksted/attractions/frederiksted-pier/	frederiksted-pier	frederiksted-pier	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/el-flamboyant/	el-flamboyant	el-flamboyant	exact
+/places/us-virgin-islands/st-croix/frederiksted/history/estate-whim-museum/	estate-whim-museum	estate-whim-museum	exact
+/places/us-virgin-islands/st-croix/christiansted/dining/la-reine-chicken-shack/	la-reine-chicken-shack	la-reine-chicken-shack	exact
+
+UNMATCHED
+/places/us-virgin-islands/puerto-rico/guaynabo/services/caribbean-payments/	caribbean-payments	services
+/places/us-virgin-islands/st-john/cruz-bay/services/loredon-lorence-boynes-sr-dock/	loredon-lorence-boynes-sr-dock	services
+/places/us-virgin-islands/san-antonio/tx-1/services/daniels-daniels-law-firm/	daniels-daniels-law-firm	services
+/places/us-virgin-islands/richardson/tx/services/thomas-printworks/	thomas-printworks	services
+/places/us-virgin-islands/denver/co/services/cherry-creek-dental-spa/	cherry-creek-dental-spa	services
+/places/us-virgin-islands/st-croix/christiansted/services/kids-live-safe/	kids-live-safe	services
+/places/us-virgin-islands/st-croix/christiansted/beaches/hay-penny-beach/	hay-penny-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted-southeast/excursions/west-end-water-sports/	west-end-water-sports	excursions
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/rainbow-beach/	rainbow-beach	beaches
+/places/us-virgin-islands/st-croix/christiansted/beaches/tamarind-reef-beach/	tamarind-reef-beach	beaches
+/places/us-virgin-islands/st-croix/christiansted/dining/340-mexican-grill/	340-mexican-grill	dining
+/places/us-virgin-islands/st-croix/christiansted/services/web-loft-designs/	web-loft-designs	services
+/places/us-virgin-islands/st-croix/christiansted/services/mijares-law-pllc/	mijares-law-pllc	services
+/places/us-virgin-islands/st-croix/frederiksted/services/the-ann-e-abramson-marine-facility/	the-ann-e-abramson-marine-facility	services
+/places/us-virgin-islands/st-croix/christiansted/attractions/buck-island/	buck-island	attractions
+/places/us-virgin-islands/st-croix/christiansted/dining/crucian-cafe/	crucian-cafe	dining
+/places/us-virgin-islands/st-croix/christiansted/excursions/blue-salt-divers/	blue-salt-divers	excursions
+/places/us-virgin-islands/st-croix/christiansted/services/34087/	34087	services
+/places/us-virgin-islands/st-croix/frederiksted/excursions/34086/	34086	excursions
+/places/us-virgin-islands/st-croix/christiansted/dining/coco-cups/	coco-cups	dining
+/places/us-virgin-islands/st-croix/christiansted/excursions/vifoodtours/	vifoodtours	excursions
+/places/us-virgin-islands/st-croix/christiansted/dining/asado/	asado	dining
+/places/us-virgin-islands/st-croix/christiansted/dining/the-waffle-burger/	the-waffle-burger	dining
+/places/us-virgin-islands/st-croix/frederiksted/excursions/crucian-adventure-divers/	crucian-adventure-divers	excursions
+/places/us-virgin-islands/st-croix/frederiksted/excursions/https-www-viexoticwatersports-com/	https-www-viexoticwatersports-com	excursions
+/places/us-virgin-islands/st-croix/kingshill/entertainment/leatherback-brewing-company/	leatherback-brewing-company	entertainment
+/places/us-virgin-islands/st-croix/christiansted/entertainment/serenitys-nest/	serenitys-nest	entertainment
+/places/us-virgin-islands/st-croix/frederiksted/entertainment/prosperity-farms/	prosperity-farms	entertainment
+/places/us-virgin-islands/st-croix/christiansted/services/soundstage-vi/	soundstage-vi	services
+/places/us-virgin-islands/st-croix/christiansted/services/shellz-boat-repair/	shellz-boat-repair	services
+/places/us-virgin-islands/st-croix/christiansted/shopping/unique-by-maria-banwaree-art-studio-boutique/	unique-by-maria-banwaree-art-studio-boutique	shopping
+/places/us-virgin-islands/st-croix/christiansted/shopping/riddims-caribbean-music-culture/	riddims-caribbean-music-culture	shopping
+/places/us-virgin-islands/st-croix/christiansted/shopping/stx-oil-bar/	stx-oil-bar	shopping
+/places/us-virgin-islands/st-croix/kingshill/services/university-of-the-virgin-islands/	university-of-the-virgin-islands	services
+/places/us-virgin-islands/st-thomas/charlotte-amalie-west/services/us-virgin-islands-port-authority/	us-virgin-islands-port-authority	services
+/places/us-virgin-islands/st-croix/christiansted/services/u-s-virgin-islands-department-of-tourism-film-office/	u-s-virgin-islands-department-of-tourism-film-office	services
+/places/us-virgin-islands/st-thomas/charlotte-amalie-west/services/office-of-cannabis-regulations/	office-of-cannabis-regulations	services
+/places/us-virgin-islands/st-croix/christiansted/dining/el-sol-bar-and-restaurant/	el-sol-bar-and-restaurant	dining
+/places/us-virgin-islands/st-croix/christiansted/dining/victor-menchos/	victor-menchos	dining
+/places/us-virgin-islands/st-croix/frederiksted/attractions/st-george-village-botanical-gardens/	st-george-village-botanical-gardens	attractions
+/places/us-virgin-islands/st-croix/frederiksted-southeast/attractions/estate-mount-washington/	estate-mount-washington	attractions
+/places/us-virgin-islands/st-croix/frederiksted-southeast/lodging/carambola-beach-resort/	carambola-beach-resort	lodging
+/places/us-virgin-islands/st-croix/frederiksted-southeast/dining/rhythms-at-rainbow-beach/	rhythms-at-rainbow-beach	dining
+/places/us-virgin-islands/st-croix/christiansted/shopping/quality-food-st-croix/	quality-food-st-croix	shopping
+/places/us-virgin-islands/st-croix/frederiksted/shopping/the-market-stx/	the-market-stx	shopping
+/places/us-virgin-islands/st-croix/frederiksted/entertainment/mt-pellier-domino-club/	mt-pellier-domino-club	entertainment
+/places/us-virgin-islands/st-croix/christiansted/shopping/nav-jewelers/	nav-jewelers	shopping
+/places/us-virgin-islands/st-croix/christiansted/beaches/shoys-beach/	shoys-beach	beaches
+/places/us-virgin-islands/st-croix/christiansted/beaches/mermaid-beach/	mermaid-beach	beaches
+/places/us-virgin-islands/st-croix/christiansted/beaches/buccaneer-beach/	buccaneer-beach	beaches
+/places/us-virgin-islands/st-croix/christiansted/beaches/cane-bay-beach/	cane-bay-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/north-star-beach/	north-star-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/monks-bath-beach/	monks-bath-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/sprat-hall-beach/	sprat-hall-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted/beaches/lagrange-beach/	lagrange-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted/beaches/coconuts-beach/	coconuts-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/frederiksted-beach/	frederiksted-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted-southeast/beaches/dorsch-beach/	dorsch-beach	beaches
+/places/us-virgin-islands/st-croix/frederiksted/dining/roti-master/	roti-master	dining
+/places/us-virgin-islands/st-croix/frederiksted/dining/flyers-bar-grill/	flyers-bar-grill	dining
+/places/us-virgin-islands/st-croix/frederiksted/excursions/gecko-islands-adventures/	gecko-islands-adventures	excursions
+/places/us-virgin-islands/st-croix/christiansted/dining/love-croix-eatz-and-helados/	love-croix-eatz-and-helados	dining
+/places/us-virgin-islands/st-croix/frederiksted/entertainment/aquaholics/	aquaholics	entertainment
+/listing/flyers-bar-grill/	flyers-bar-grill	dining
+
+
+IMPLEMENTATION
+staging: https://stylish-cowfish-9abfef.instawp.site/
+production unchanged: https://crucialcrucian.com/
+rank math redirects imported: 672
+all imported sources: 301, Rank Math, one hop, destination 200
+/find/ now 301s to /listings/
+checkout leftovers /checkout2/, /gp-receipt/, /gp-invoices/, /gp-subscriptions/ go to /cart/ because empty /checkout/ currently 302s to /cart/
+sitemaps: listora_listing (685 listings), listora_listing_cat (15 non-empty categories), event (730 published public events)
+csv: seo/rank-math-redirects.csv
